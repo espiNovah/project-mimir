@@ -1,6 +1,6 @@
 ### Introduction
 
-The Bellman equations established in [MDPs and Bandits](#/lesson/research/reinforcement_learning/mdps_and_bandits) characterize the mathematical conditions that an optimal value function must satisfy. However, knowing the equations is not enough: an agent needs an algorithm to find or approximate those values.
+The Bellman equations established in [MDPs and Bandits](#/lessons/research/mdps-and-bandits) characterize the mathematical conditions that an optimal value function must satisfy. However, knowing the equations is not enough: an agent needs an algorithm to find or approximate those values.
 
 This lesson explores value-based reinforcement learning algorithms across two regimes:
 1. **Model-based dynamic programming:** When the full transition dynamics `P(s' | s, a)` and reward function `R(s, a)` are known, we can compute optimal policies using iterative contraction mappings.

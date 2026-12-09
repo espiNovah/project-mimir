@@ -21,6 +21,8 @@ The roles this prepares you for:
 
 Heading to a master's degree or a research role? The elective Research Track covers the math, reinforcement learning, planning, multi-agent theory and research skills a degree expects.
 
+Interested in AI safety? The elective AI Safety path turns your engineering skills toward alignment, interpretability, frontier evals and AI control, and shows you how to find fellowships, hackathons and jobs in the field.
+
 ### The paths
 
 | Path | What you'll be able to do |
@@ -31,6 +33,7 @@ Heading to a master's degree or a research role? The elective Research Track cov
 | Production & LLMOps | Deploy, observe and scale what you build |
 | ML Foundations (elective) | Understand how models work, serve open models and fine-tune them |
 | Research Track (elective, requires ML Foundations) | Learn the theory a master's expects: math, RL, planning, multi-agent systems, research skills |
+| AI Safety (elective, requires ML Foundations) | Apply your skills to making advanced AI safe: interpretability, frontier evals, red-teaming and AI control, and find a way into AI safety fellowships and jobs |
 | Final Capstone | Solve a real problem for real users |
 | Getting Hired | Turn your portfolio into a job |
 

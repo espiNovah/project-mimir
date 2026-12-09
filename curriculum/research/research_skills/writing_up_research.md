@@ -160,9 +160,9 @@ At conferences like ICLR or NeurIPS, papers undergo double-blind peer review fol
    - Summarize his seven key recommendations in your notes.
 2. Complete Overleaf's [Learn LaTeX in 30 minutes](https://www.overleaf.com/learn/latex/Learn_LaTeX_in_30_minutes) and review the [Mathematical expressions guide](https://www.overleaf.com/learn/latex/Mathematical_expressions).
 3. Review [Troubling Trends in Machine Learning Scholarship](https://arxiv.org/abs/1807.03341) (Lipton & Steinhardt) and check that your own writing avoids "mathiness" and anthropomorphic speculation.
-4. Inspect the introductions and Figure 1 designs of two seminal papers from [The Agentic AI Reading List](#/lesson/research/research_skills/agentic_ai_reading_list) (e.g., ReAct and SWE-agent).
+4. Inspect the introductions and Figure 1 designs of two seminal papers from [The Agentic AI Reading List](#/lessons/research/agentic-ai-reading-list) (e.g., ReAct and SWE-agent).
    - Trace how Figure 1 visualizes the core contribution, and locate the exact table supporting each bullet in the contributions list.
-5. Practice: Take the experimental results from one of your prior projects (such as [LLM vs Classical Planner](#/lesson/research/planning/project_llm_vs_classical_planner) or [Negotiation Arena](#/lesson/research/multi_agent_theory/project_negotiation_arena)). Draft a 2-page workshop-style conference paper in Overleaf containing:
+5. Practice: Take the experimental results from one of your prior projects (such as [LLM vs Classical Planner](#/lessons/research/project-llm-vs-classical-planner) or [Negotiation Arena](#/lessons/research/project-negotiation-arena)). Draft a 2-page workshop-style conference paper in Overleaf containing:
    - A 4-sentence abstract.
    - An introduction with an explicit 3-bullet contributions list.
    - A publication-ready vector plot with error bars and a self-contained caption.

@@ -4,7 +4,7 @@ Every autonomous language agent you have built so far engages in planning of som
 
 However, a fundamental debate divides artificial intelligence researchers: **Can an autoregressive large language model autonomously plan?**
 
-In the classical sense established in [Search and Planning](#/lesson/research/planning/search_and_planning), planning requires exploring state spaces, guaranteeing that action preconditions are satisfied, verifying that delete effects do not invalidate downstream goals, and guaranteeing soundness. While LLMs excel at proposing plausible next steps, translating between human prose and formal code, and recognizing common solution templates, they struggle with long-horizon combinatorial constraints, often hallucinating invalid actions when problem instances deviate from training data.
+In the classical sense established in [Search and Planning](#/lessons/research/search-and-planning), planning requires exploring state spaces, guaranteeing that action preconditions are satisfied, verifying that delete effects do not invalidate downstream goals, and guaranteeing soundness. While LLMs excel at proposing plausible next steps, translating between human prose and formal code, and recognizing common solution templates, they struggle with long-horizon combinatorial constraints, often hallucinating invalid actions when problem instances deviate from training data.
 
 This lesson examines:
 1. The progression of prompting and search paradigms: Chain-of-Thought, ReAct, and Tree of Thoughts.

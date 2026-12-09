@@ -1,5 +1,5 @@
 > [!TIP]
-> **Prerequisite track:** This lesson is part of the Research Track and assumes you have completed [ML Foundations](#/path/ml).
+> **Prerequisite track:** This lesson is part of the Research Track and assumes you have completed [ML Foundations](#/paths/ml).
 
 ### Introduction
 
@@ -146,7 +146,7 @@ Maintain a personal markdown research log (e.g., in a git repository or Obsidian
    - Browse the recent preprints on [arXiv cs.AI](https://arxiv.org/list/cs.AI/recent) and [cs.CL](https://arxiv.org/list/cs.CL/recent).
    - Explore [Hugging Face Papers](https://huggingface.co/papers) and examine the top-ranked paper of the week along with its linked repository.
    - Look up [ReAct](https://arxiv.org/abs/2210.03629) on [Semantic Scholar](https://www.semanticscholar.org/) and identify three subsequent papers that extended its paradigm.
-4. Practice Keshav's method: Select one landmark paper from [The Agentic AI Reading List](#/lesson/research/research_skills/agentic_ai_reading_list).
+4. Practice Keshav's method: Select one landmark paper from [The Agentic AI Reading List](#/lessons/research/agentic-ai-reading-list).
    - Conduct Pass 1 and answer Keshav's 5 Cs.
    - Conduct Pass 2 and write a structured 1-page reading log following the template above, highlighting at least one questionable assumption or missing ablation.
 5. Search [OpenReview](https://openreview.net/) for an accepted paper at a recent ICLR conference, read the official reviewer critiques and author rebuttals, and summarize the primary weaknesses identified during peer review.

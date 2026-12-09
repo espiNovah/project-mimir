@@ -14,8 +14,9 @@ A free, open-source, project-based curriculum that takes you from zero coding ex
 | 04 · Production & LLMOps | Deployment, tracing, cost & latency, CI evals, security |
 | 05 · ML Foundations (elective) | Math intuition, neural nets, serving and fine-tuning open models |
 | 06 · Research Track (elective) | Math for research, reinforcement learning, planning, multi-agent theory, reading and reproducing papers. For a master's degree or research roles. Requires ML Foundations |
-| 07 · Final Capstone | A real system for real users |
-| 08 · Getting Hired | Portfolio, open source, interviews |
+| 07 · AI Safety (elective) | The alignment problem, interpretability, frontier evals and red-teaming, AI control and model security, and how to get into AI safety fellowships and jobs. Requires ML Foundations |
+| 08 · Final Capstone | A real system for real users |
+| 09 · Getting Hired | Portfolio, open source, interviews |
 
 Each lesson follows the same layout: an introduction, a lesson overview, written explanation, an assignment built from the best **free** resources online, and optional additional resources. Projects come every few lessons, and each one goes on your GitHub.
 
@@ -51,8 +52,13 @@ In the repo, go to **Settings → Pages**. Under **Build and deployment**, set S
 
 ## Status
 
+All nine paths are fully written: 250 lessons and projects, with no outlines left.
+
 - **Required paths** (Foundations, AI Engineering Core, Agentic Systems, Production & LLMOps, Capstone, Getting Hired): fully written lessons and projects.
-- **Electives** (ML Foundations, Research Track): mostly structured outlines with curated resources and project briefs. Contributions are welcome.
+- **Electives** (ML Foundations, Research Track): fully written lessons and projects, each project with its evidence checklist.
+- **AI Safety elective** (new): fully written: 18 lessons and 5 project briefs with evidence checklists, each section reviewed by a second reader who ran the code. Some code still needs a run with real API keys, Docker or a GPU (see Deferred verification in the roadmap).
+
+Contributions are welcome, from fixes and fresher resources to new lessons.
 
 ## Contributing
 

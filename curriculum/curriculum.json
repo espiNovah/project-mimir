@@ -1646,6 +1646,196 @@
       ]
     },
     {
+      "id": "safety",
+      "title": "AI Safety",
+      "hours": 200,
+      "optional": true,
+      "description": "Optional. Use your engineering skills on making advanced AI safe: alignment, interpretability, frontier evals, AI control, and how to get into AI safety fellowships and jobs. Requires ML Foundations.",
+      "requires": [
+        "ml"
+      ],
+      "sections": [
+        {
+          "id": "alignment-problem",
+          "title": "The Alignment Problem",
+          "description": "Why capable AI systems can pursue goals nobody intended, and the threat models the field works from.",
+          "lessons": [
+            {
+              "id": "why-ai-safety",
+              "title": "Why AI Safety",
+              "description": "Risks from advanced AI and the threat models researchers work from.",
+              "file": "safety/alignment_problem/why_ai_safety.md"
+            },
+            {
+              "id": "specification-gaming-and-reward-hacking",
+              "title": "Specification Gaming and Reward Hacking",
+              "description": "When systems optimize the objective you wrote instead of the one you meant.",
+              "file": "safety/alignment_problem/specification_gaming_and_reward_hacking.md"
+            },
+            {
+              "id": "goal-misgeneralization-and-scheming",
+              "title": "Goal Misgeneralization and Scheming",
+              "description": "Models that learn the wrong goal, and models that may hide what they are doing.",
+              "file": "safety/alignment_problem/goal_misgeneralization_and_scheming.md"
+            },
+            {
+              "id": "scalable-oversight",
+              "title": "Scalable Oversight",
+              "description": "How to supervise models on tasks where humans can no longer check the answers.",
+              "file": "safety/alignment_problem/scalable_oversight.md"
+            },
+            {
+              "id": "project-misalignment-case-study",
+              "title": "Project: Misalignment Case Study",
+              "description": "Reproduce a small misalignment behavior and write it up.",
+              "file": "safety/alignment_problem/project_misalignment_case_study.md",
+              "project": true
+            }
+          ]
+        },
+        {
+          "id": "interpretability",
+          "title": "Interpretability",
+          "description": "Look inside a transformer: circuits, probes, activation patching, sparse autoencoders and steering.",
+          "lessons": [
+            {
+              "id": "inside-a-transformer",
+              "title": "Inside a Transformer",
+              "description": "The residual stream, attention heads and circuits, with TransformerLens.",
+              "file": "safety/interpretability/inside_a_transformer.md"
+            },
+            {
+              "id": "probing-and-activation-patching",
+              "title": "Probing and Activation Patching",
+              "description": "Ask what a model represents, and which components cause a behavior.",
+              "file": "safety/interpretability/probing_and_activation_patching.md"
+            },
+            {
+              "id": "superposition-and-sparse-autoencoders",
+              "title": "Superposition and Sparse Autoencoders",
+              "description": "Why neurons are hard to read, and how sparse autoencoders find features.",
+              "file": "safety/interpretability/superposition_and_sparse_autoencoders.md"
+            },
+            {
+              "id": "steering-and-representation-engineering",
+              "title": "Steering and Representation Engineering",
+              "description": "Change model behavior by editing activations directly.",
+              "file": "safety/interpretability/steering_and_representation_engineering.md"
+            },
+            {
+              "id": "project-find-and-steer-a-feature",
+              "title": "Project: Find and Steer a Feature",
+              "description": "Find a feature in a small model, verify it, and steer with it.",
+              "file": "safety/interpretability/project_find_and_steer_a_feature.md",
+              "project": true
+            }
+          ]
+        },
+        {
+          "id": "frontier-evals",
+          "title": "Frontier Evals and Red-Teaming",
+          "description": "Measure dangerous capabilities and propensities, red-team models, and detect sandbagging.",
+          "lessons": [
+            {
+              "id": "dangerous-capability-evals",
+              "title": "Dangerous-Capability Evals",
+              "description": "How labs and safety institutes test for capabilities that matter for safety.",
+              "file": "safety/frontier_evals/dangerous_capability_evals.md"
+            },
+            {
+              "id": "building-evals-with-inspect",
+              "title": "Building Evals with Inspect",
+              "description": "The open-source framework used by safety institutes and labs.",
+              "file": "safety/frontier_evals/building_evals_with_inspect.md"
+            },
+            {
+              "id": "jailbreaks-and-automated-red-teaming",
+              "title": "Jailbreaks and Automated Red-Teaming",
+              "description": "Attacks on model safety training, and using models to find them.",
+              "file": "safety/frontier_evals/jailbreaks_and_automated_red_teaming.md"
+            },
+            {
+              "id": "sandbagging-and-evaluation-awareness",
+              "title": "Sandbagging and Evaluation Awareness",
+              "description": "When models underperform on purpose or behave differently because they know they are tested.",
+              "file": "safety/frontier_evals/sandbagging_and_evaluation_awareness.md"
+            },
+            {
+              "id": "project-safety-eval-suite",
+              "title": "Project: A Safety Eval Suite",
+              "description": "Build, run and report a small safety eval in Inspect.",
+              "file": "safety/frontier_evals/project_safety_eval_suite.md",
+              "project": true
+            }
+          ]
+        },
+        {
+          "id": "control",
+          "title": "AI Control and Model Security",
+          "description": "Keep systems safe even if the model is misaligned, and protect models from theft and tampering.",
+          "lessons": [
+            {
+              "id": "ai-control",
+              "title": "AI Control",
+              "description": "Safety protocols that work even if the model is trying to subvert them.",
+              "file": "safety/control/ai_control.md"
+            },
+            {
+              "id": "monitoring-untrusted-models",
+              "title": "Monitoring Untrusted Models",
+              "description": "Build monitors over model actions and reasoning, and measure how well they catch attacks.",
+              "file": "safety/control/monitoring_untrusted_models.md"
+            },
+            {
+              "id": "securing-models-and-training",
+              "title": "Securing Models and Training",
+              "description": "Weight theft, data poisoning and tampering with open models.",
+              "file": "safety/control/securing_models_and_training.md"
+            },
+            {
+              "id": "project-control-eval",
+              "title": "Project: A Control Eval",
+              "description": "Red-team and blue-team a trusted monitoring protocol.",
+              "file": "safety/control/project_control_eval.md",
+              "project": true
+            }
+          ]
+        },
+        {
+          "id": "into-the-field",
+          "title": "Into the Field",
+          "description": "Find fellowships, jobs, hackathons and grants, and build a track record that gets you in.",
+          "lessons": [
+            {
+              "id": "the-ai-safety-landscape",
+              "title": "The AI Safety Landscape",
+              "description": "Who works on what: labs, safety institutes, nonprofits and research agendas.",
+              "file": "safety/into_the_field/the_ai_safety_landscape.md"
+            },
+            {
+              "id": "finding-opportunities",
+              "title": "Finding Opportunities",
+              "description": "Fellowships, training programs, hackathons, jobs and grants, and how to apply.",
+              "file": "safety/into_the_field/finding_opportunities.md"
+            },
+            {
+              "id": "research-in-public",
+              "title": "Research in Public",
+              "description": "Hackathons, posts and open-source contributions that build a track record.",
+              "file": "safety/into_the_field/research_in_public.md"
+            },
+            {
+              "id": "project-bridge-to-the-field",
+              "title": "Project: Bridge to the Field",
+              "description": "Enter a hackathon or contribute to a safety tool, then apply to a program.",
+              "file": "safety/into_the_field/project_bridge_to_the_field.md",
+              "project": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "capstone",
       "title": "Final Capstone",
       "hours": 120,

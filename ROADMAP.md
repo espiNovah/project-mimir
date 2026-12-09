@@ -583,6 +583,37 @@ Phases 0–3 are done, and Phase 4 is partly done. This plan finishes the requir
 
 Each batch takes about 20–30 minutes of agent time plus review.
 
+### Batch 15: AI Safety elective (scaffolded 2026-12-09)
+
+**Why.** A review of the opportunities listed on AISafety.com and AI Safety Bridge (training programs, fellowships, hackathons, jobs and grants) found that Mímir's engineering, evals and agent-security lessons are a strong base, but nothing covered alignment threat models, interpretability, frontier evals or AI control. The new elective path fills that gap and ends with a real application to an AI safety opportunity. Policy and governance are out of scope.
+
+**Status.** `safety` path added after the Research Track (`"requires": ["ml"]`, about 200 h). 18 outline lessons (key ideas plus full assignment) and 5 complete project briefs:
+
+1. The Alignment Problem: Why AI Safety, Specification Gaming and Reward Hacking, Goal Misgeneralization and Scheming, Scalable Oversight; Project: Misalignment Case Study.
+2. Interpretability: Inside a Transformer, Probing and Activation Patching, Superposition and Sparse Autoencoders, Steering and Representation Engineering; Project: Find and Steer a Feature.
+3. Frontier Evals and Red-Teaming: Dangerous-Capability Evals, Building Evals with Inspect, Jailbreaks and Automated Red-Teaming, Sandbagging and Evaluation Awareness; Project: A Safety Eval Suite.
+4. AI Control and Model Security: AI Control, Monitoring Untrusted Models, Securing Models and Training; Project: A Control Eval.
+5. Into the Field: The AI Safety Landscape, Finding Opportunities, Research in Public; Project: Bridge to the Field.
+
+**Left to do.**
+- [x] **Batch 15A (2026-12-09):** wrote the 12 lessons in The Alignment Problem, Interpretability and Frontier Evals (6 writer agents, 2 lessons each), then audited them: validator, link check, and a second reviewer per section who ran the code and fact-checked claims. Review fixes applied. Notes from the audit:
+  - The path requires only ML Foundations, so Why AI Safety gained an "RL and RLHF in one page" section, and Research Track lessons are linked as optional, deeper reading.
+  - TransformerLens 4 removed `HookedTransformer`. The Interpretability lessons use `TransformerBridge.boot_transformers(...)` with `enable_compatibility_mode()`, and pick `cuda` when available. ARENA moved to learn.arena.education, and SAELens to github.com/decoderesearch/SAELens.
+  - The refusal-direction material stays conceptual: no ablation method or code.
+  - Fixed 12 malformed internal links in the Research Track (`#/lesson/...` and `#/path/...` instead of `#/lessons/<path>/<id>`).
+  - Prose runs slightly over the 2,200-word target in Specification Gaming, Goal Misgeneralization and Dangerous-Capability Evals (about 2,230–2,550 words).
+- [x] **Batch 15B (2026-12-09):** wrote the 6 lessons in AI Control and Model Security, and Into the Field (3 writer agents), then rewrote the 5 project briefs to the evidence ladder (3 writer agents), with a second-reviewer pass on each section and on the briefs. Review fixes applied. Notes from the audit:
+  - Env vars: `MIMIR_JUDGE_MODEL` is for judges and graders only. The trusted monitor in Monitoring Untrusted Models and A Control Eval reads a new `MIMIR_MONITOR_MODEL` (falls back to `MIMIR_MODEL`) and refuses to run if it equals the untrusted model (`MIMIR_CAPABLE_MODEL`).
+  - Building Evals with Inspect now teaches task parameters (`-T`), at least 40 hand labels split into dev and test sets, and keeps Inspect's `{grader_nonce}` markers in custom grader templates.
+  - inspect_evals is maintained by Generality Labs and accepts pull requests only from pre-approved contributors, with no new eval code. Lessons and briefs point learners to issues with `.eval` logs instead.
+  - `monitor.py` hides tool outputs by default and escapes everything the agent or its tools wrote, so the monitor can't be prompt-injected through a transcript.
+  - The NIST center is linked as CAISSI (its own page's name); "renamed more than once" rather than a count.
+  - Every project brief has pytest and ruff CI; model-calling projects add traces, 95% CIs and an injection test on their grader or monitor; Find and Steer is exempt from the injection test, like Your Own Tiny GPT.
+  - Lessons link the later Getting Hired lessons only as "covered later".
+- [ ] Recheck the path's 200-hour estimate against what the lessons and projects now assign.
+- [ ] Work through each project once end to end on free GPUs (Colab or Kaggle) and confirm the model, SAE and ControlArena choices still work.
+- [ ] Link the AI Safety path from Getting Hired (AI Roles Explained) for learners who want research engineering roles in safety.
+
 ### Batch 14 plan
 
 **Why.** On 2026-11-09 we read 80 live AI-engineer postings: 43 from AI labs, scale-ups and forward-deployed roles, and 37 from banks, insurers, health, government contractors, consultancies and junior roles. We also compared four market reports covering about 60,000 postings. The required paths cover every top-ten skill. The gaps were cloud LLM platforms (the AWS and Azure families are each named about 11 times in the enterprise set; GCP, which we teach, is the least asked of the three), Kubernetes/Terraform (0 lessons; 16–29% of postings in the reports), customer-facing integration work (25 of 43 tech postings require customer work), and governance (11 of 37 enterprise postings).
@@ -670,3 +701,11 @@ Agents work without API keys, Docker or a Render account, so some code has only 
 - [ ] Batch 14, `--no-cpu-throttling` (added to One Real Cloud and the Environments and Releases release script): inline jobs finish after the response, and the instance-based bill stays within the free tier at `--max-instances 1`.
 - [ ] Batch 14, with a real key: `uv run governed_agent.py` (AI Governance and Regulated Data); tested only against a fake client.
 - [ ] Batch 14 browser checks: the HHS de-identification page (AI Governance) returns 403 to scripts, and github.com/aws-samples/amazon-bedrock-workshop returned 504 (Managed Model Platforms).
+- [ ] Batch 15A, with a real key: the sycophancy check (Specification Gaming), `debate.py` (Scalable Oversight), `redteam.py` (Jailbreaks; check the judge's structured output and refusal handling), `sandbag.py` (Sandbagging; check summarized thinking is returned and `max_tokens` leaves headroom), the Inspect tasks against a real model and the `inspect_evals` sycophancy run, plus each lesson's OpenAI and Ollama snippets. All were tested against fake clients or Inspect's `mockllm` only.
+- [ ] Batch 15A, Docker: `find_token.py` (Building Evals with Inspect) in a Docker sandbox, including `network_mode: none` and the memory limit. It was only run in Inspect's local sandbox.
+- [ ] Batch 15A, GPU and `uv`: run all four Interpretability lessons' code on a free Colab or Kaggle GPU after the device fix, and every Batch 15A script with `uv run` (writers and reviewers had only pip on CPU).
+- [ ] Batch 15A, external material: confirm the linked ARENA notebooks still run (they pin their own older TransformerLens), recheck the Neuronpedia label for `gpt2-small/6-res-jb/14968`, and recheck the current versions of the Anthropic RSP, the Google DeepMind Frontier Safety Framework and OpenAI's Preparedness Framework.
+- [ ] Batch 15B, with a real key: `monitor.py` (structured output, refusal counts, `--reasoning` with summarized thinking) and `measure.py` on its real scores; the Misalignment Case Study judge-injection run; the Safety Eval Suite grader-injection run with `{grader_nonce}`; each lesson's OpenAI and Ollama notes.
+- [ ] Batch 15B, Docker plus key: `ca_defer.py` (AI Control) end to end on the ControlArena APPS setting; the Control Eval's `trusted_monitoring_builder` and trusted-only (`trusted_policy_builder`) runs, and `compute_safety` (budget as a percentage) and `compute_usefulness` (raw success rate). ControlArena's API changes quickly; the lessons pin 20.x.
+- [ ] Batch 15B, `uv run` on Python 3.12: `control_sim.py`, `measure.py`, `backdoor.py`, `load_demo.py`, `verify_download.py`, `tracker.py` and its tests (all run only with pip on Python 3.13). Check the Find and Steer CI install time with the CPU PyTorch index or the setup-uv cache.
+- [ ] Batch 15B, browser and freshness checks: the RAND weights report and deepmindsafetyresearch.medium.com (both 403 to scripts); NIST's center name (CAISSI); program details that change per cohort (MATS cohorts and stipend, SPAR including its AI-use rule, AI Safety Camp, ARENA, Anthropic Fellows, Apart sprints, BlueDot grants); inspect_evals' contributor policy and maintainer; TransformerLens, SAELens and ControlArena contribution rules; each organization's self-description in The AI Safety Landscape.

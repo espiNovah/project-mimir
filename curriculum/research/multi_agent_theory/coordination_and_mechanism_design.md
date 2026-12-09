@@ -1,6 +1,6 @@
 ### Introduction
 
-In [Game Theory Basics](#/lesson/research/multi_agent_theory/game_theory_basics), we analyzed the behavior of rational agents given an established game with fixed rules. We observed that rational, self-interested agents often end up in sub-optimal equilibria (such as mutual defection in the Prisoner's Dilemma) that destroy collective surplus.
+In [Game Theory Basics](#/lessons/research/game-theory-basics), we analyzed the behavior of rational agents given an established game with fixed rules. We observed that rational, self-interested agents often end up in sub-optimal equilibria (such as mutual defection in the Prisoner's Dilemma) that destroy collective surplus.
 
 **Mechanism design** (often called *reverse game theory*) flips the problem:
 > Rather than taking the rules as given and predicting agent behavior, how do we design the rules, communication protocols, and payoff functions so that self-interested agents, each pursuing their own private utility, autonomously produce a globally desirable social outcome?

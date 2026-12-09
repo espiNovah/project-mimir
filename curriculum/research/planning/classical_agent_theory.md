@@ -237,7 +237,7 @@ This section contains helpful links to related content. It isn't required, so co
 
 - [The BDI Software Model](https://en.wikipedia.org/wiki/Belief%E2%80%93desire%E2%80%93intention_software_model): Concise reference on BDI logic and practical systems.
 - [Jason Agent Programming Platform](https://jason-lang.github.io/): Open-source Java-based interpreter for AgentSpeak, used widely in multi-agent research.
-- [Building Language Agents with CoALA](https://github.com/ysymyx/CoALA): Reference code repository and survey of modern language agent architectures.
+- [Awesome Language Agents](https://github.com/ysymyth/awesome-language-agents): The CoALA authors' list of language agents organized by the paper's framework, a survey of modern language agent architectures.
 
 ### Knowledge check
 

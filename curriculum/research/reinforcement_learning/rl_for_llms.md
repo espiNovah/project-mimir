@@ -22,7 +22,7 @@ We can formalize autoregressive generation as an episodic MDP:
 - **Episode termination:** Generation ends when the model emits the special End-of-Sequence token `[EOS]` or reaches the context length limit `T`.
 - **Reward `R`:** In standard language tasks, intermediate tokens receive zero reward (`r_t = 0` for `t < T`). A scalar feedback reward is assigned only at the terminal state upon completion of the entire response `y`.
 
-Because the vocabulary is large, standard Q-learning is unviable. The policy gradient framework derived in [Policy Gradients](#/lesson/research/reinforcement_learning/policy_gradients) provides the natural foundation for training LLMs.
+Because the vocabulary is large, standard Q-learning is unviable. The policy gradient framework derived in [Policy Gradients](#/lessons/research/policy-gradients) provides the natural foundation for training LLMs.
 
 ### The three-stage RLHF pipeline
 

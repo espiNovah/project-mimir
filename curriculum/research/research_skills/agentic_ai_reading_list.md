@@ -103,7 +103,7 @@ As agents are granted write access to file systems, databases, and financial cre
 1. Execute **Pass 1** (5–10 minutes each) across all 19 papers in the list above, recording each in your research notebook with its 5 Cs.
 2. Select **at least six papers** (one from each of the six thematic sections) and execute a full **Pass 2** reading, producing a structured 1-page summary for each.
 3. Choose one seminal paper (e.g., ReAct, Reflexion, or DPO) and use [Semantic Scholar](https://www.semanticscholar.org/) or [Connected Papers](https://www.connectedpapers.com/) to trace forward three years: identify one paper that extended the method and one paper that identified an empirical vulnerability or failure mode.
-4. Prepare for your capstone [Reproduce a Paper](#/lesson/research/research_skills/project_reproduce_a_paper) project: select one paper with accessible public code and small-scale reproduction requirements, and verify that its evaluation dataset and baseline code run locally.
+4. Prepare for your capstone [Reproduce a Paper](#/lessons/research/project-reproduce-a-paper) project: select one paper with accessible public code and small-scale reproduction requirements, and verify that its evaluation dataset and baseline code run locally.
 
 </div>
 

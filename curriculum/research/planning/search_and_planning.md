@@ -1,5 +1,5 @@
 > [!TIP]
-> **Prerequisite track:** This lesson is part of the Research Track and assumes you have completed [ML Foundations](#/path/ml).
+> **Prerequisite track:** This lesson is part of the Research Track and assumes you have completed [ML Foundations](#/paths/ml).
 
 ### Introduction
 

@@ -34,7 +34,7 @@ FAQ = [
     ("How long does it take to finish?",
      "Project Mímir is completely self-paced. For someone studying 15 to 20 hours a week, completing the core paths typically takes about 20 to 27 months. Some lessons take an evening, others a week; move at whatever pace lets the material stick."),
     ("What jobs does it prepare me for?",
-     "Applied AI roles: AI engineer, agent or automation engineer, forward-deployed or AI solutions engineer, and LLMOps engineer. The Research Track adds the theory needed for a master's degree or research work."),
+     "Applied AI roles: AI engineer, agent or automation engineer, forward-deployed or AI solutions engineer, and LLMOps engineer. The Research Track adds the theory needed for a master's degree or research work, and the AI Safety path prepares you for AI safety fellowships, hackathons and research engineering roles."),
     ("How is Project Mímir different from a course or a bootcamp?",
      "It follows the method of The Odin Project: one ordered path, written lessons that link the best free material instead of recording new lectures, and a project you build and publish on GitHub every few lessons."),
 ]
