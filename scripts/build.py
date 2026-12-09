@@ -25,6 +25,9 @@ LEAD = (
     "the best free resources on the internet, and a real project every few lessons that "
     "goes straight into your portfolio."
 )
+# Same text for the page, with one highlighted phrase. LEAD stays plain for JSON-LD.
+LEAD_HTML = html.escape(LEAD).replace(
+    "a real project every few lessons", "<mark>a real project every few lessons</mark>", 1)
 
 FAQ = [
     ("Is Project Mímir really free?",
@@ -82,6 +85,7 @@ def render_index(manifest):
           <span class="num">{i:02d}</span>
           <div><h3>{e(p['title'])}{tag}</h3><p>{e(p['description'])}</p></div>
           <div class="meta"><span>{total} lessons · {projects} projects</span><div class="progress"><i></i></div></div>
+          <span class="arrow" aria-hidden="true">↗</span>
         </a></li>""")
     who = "\n".join(f'        <li><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in WHO)
     faq = "\n".join(f'        <details class="faq-item"><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>' for q, a in FAQ)
@@ -116,9 +120,41 @@ def render_index(manifest):
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=JetBrains+Mono:wght@400;700&family=Public+Sans:ital,wght@0,400..800;1,400..800&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-light">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljs-dark">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    // Theme: a saved choice wins, otherwise follow the system. Runs before paint to avoid a flash.
+    (function () {{
+      var KEY = "mimir-theme", mq = matchMedia("(prefers-color-scheme: dark)");
+      function saved() {{ try {{ return localStorage.getItem(KEY); }} catch (e) {{ return null; }} }}
+      function apply(t) {{
+        document.documentElement.dataset.theme = t;
+        document.getElementById("hljs-light").disabled = t === "dark";
+        document.getElementById("hljs-dark").disabled = t !== "dark";
+        var b = document.querySelector(".theme-toggle");
+        if (b) b.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      }}
+      apply(saved() || (mq.matches ? "dark" : "light"));
+      mq.addEventListener("change", function (ev) {{ if (!saved()) apply(ev.matches ? "dark" : "light"); }});
+      document.addEventListener("DOMContentLoaded", function () {{
+        document.getElementById("year").textContent = " " + new Date().getFullYear();
+        // Back to top: scroll this page, don't change the route.
+        document.querySelector(".to-top").addEventListener("click", function () {{
+          var smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({{ top: 0, behavior: smooth ? "smooth" : "auto" }});
+          document.getElementById("main").focus({{ preventScroll: true }});
+        }});
+        var b = document.querySelector(".theme-toggle");
+        apply(document.documentElement.dataset.theme);
+        b.addEventListener("click", function () {{
+          var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          try {{ localStorage.setItem(KEY, next); }} catch (e) {{}}
+          apply(next);
+        }});
+      }});
+    }})();
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -130,6 +166,10 @@ def render_index(manifest):
         <a href="#/about" data-nav="about">About</a>
         <a href="#/models" data-nav="models">Models</a>
         <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
       </nav>
     </div>
   </header>
@@ -137,14 +177,19 @@ def render_index(manifest):
   <main id="main" class="container" tabindex="-1">
     <div id="home">
       <section class="hero">
-        <div class="eyebrow">Free · Open source · Project-based</div>
-        <h1>{e(H1)}</h1>
-        <p class="lead">{e(LEAD)}</p>
+        <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Free · Open source · Project-based</div>
+        <h1>{e(H1)}<span class="period">.</span></h1>
+        <p class="lead">{LEAD_HTML}</p>
         <div class="actions">
           <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])}</a>
           <a class="btn secondary" href="#/about">How it works</a>
         </div>
-        <p class="hero-stats">{len(manifest['paths'])} paths · {total_lessons} lessons · {total_projects} portfolio projects</p>
+        <ul class="stats" aria-label="At a glance">
+          <li><strong>{len(manifest['paths'])}</strong><span>learning paths</span></li>
+          <li><strong>{total_lessons}</strong><span>written lessons</span></li>
+          <li><strong>{total_projects}</strong><span>portfolio projects</span></li>
+          <li><strong>$0</strong><span>free &amp; open source</span></li>
+        </ul>
       </section>
 
       <section aria-labelledby="paths-title">
@@ -167,13 +212,22 @@ def render_index(manifest):
 {faq}
         </div>
       </section>
+
+      <section class="contact" aria-labelledby="cta-title">
+        <h2 id="cta-title">Start building today<span class="period">.</span></h2>
+        <p>No sign-up and no fees. Open the first lesson and build your first project this week.</p>
+        <div class="actions">
+          <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])} →</a>
+          <a class="btn secondary" href="{REPO_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </section>
     </div>
   </main>
 
   <footer class="footer">
-    <div class="container">
-      Project Mímir is free and open source, inspired by <a href="https://www.theodinproject.com/" target="_blank" rel="noopener">The Odin Project</a> (not affiliated).
-      Found a broken link or a better resource? <a href="{REPO_URL}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute on GitHub</a>.
+    <div class="container footer-inner">
+      <p>©<span id="year"></span> Project Mímir · Free &amp; open source · <a href="{REPO_URL}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute on GitHub</a></p>
+      <button class="to-top" type="button">Back to top ↑</button>
     </div>
   </footer>
 
