@@ -1,6 +1,6 @@
 ### About Project Mímir
 
-Project Mímir is a free, open-source curriculum for people who want a career building AI systems, especially **agents**: software that uses language models and tools to complete multi-step work on its own.
+Project Mímir is a free, open-source curriculum for people who want a career building AI systems, especially **agents**: software that uses language models and tools to complete multi-step work on its own. An elective path then shows you how to use those same skills to help make advanced AI safe.
 
 It follows the method that made [The Odin Project](https://www.theodinproject.com/) work for web developers:
 
@@ -18,10 +18,11 @@ The roles this prepares you for:
 - **Agent / Automation Engineer:** designs tools and agent loops that get real work done.
 - **Forward-Deployed / AI Solutions Engineer:** works with customers to turn their workflows into working AI systems.
 - **LLMOps / Platform Engineer:** keeps AI systems observable, affordable, secure and reliable.
+- **AI Safety Research Engineer** (with the AI Safety elective): builds the evals, red-teaming, interpretability and control experiments that frontier labs, AI safety institutes and research nonprofits rely on.
 
 Heading to a master's degree or a research role? The elective Research Track covers the math, reinforcement learning, planning, multi-agent theory and research skills a degree expects.
 
-Interested in AI safety? The elective AI Safety path turns your engineering skills toward alignment, interpretability, frontier evals and AI control, and shows you how to find fellowships, hackathons and jobs in the field.
+Interested in AI safety? The elective AI Safety path turns your engineering skills toward alignment, interpretability, frontier evals and AI control. It ends with a real application to an AI safety fellowship, program, job or grant, using the opportunities listed on [AISafety.com](https://www.aisafety.com/) and [AI Safety Bridge](https://aisafetybridge.com/). Already an engineer? If you can do the ML Foundations and Agentic Systems projects comfortably, you can start the AI Safety path directly. It covers technical safety only, not AI policy or governance.
 
 ### The paths
 

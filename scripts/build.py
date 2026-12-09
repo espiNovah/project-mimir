@@ -44,6 +44,7 @@ WHO = [
     ("Agent Engineer", "Designs tools and agent loops that complete multi-step work on their own."),
     ("AI Solutions Engineer", "Works with customers to turn messy workflows into working AI systems."),
     ("Master's & research", "The Research Track covers the math, RL, planning and research skills a degree expects."),
+    ("AI safety", "The AI Safety path prepares you for safety fellowships, hackathons and research engineering roles: evals, red-teaming, interpretability and AI control."),
 ]
 
 e = html.escape
