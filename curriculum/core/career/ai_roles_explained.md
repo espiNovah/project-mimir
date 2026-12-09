@@ -60,7 +60,7 @@ Several adjacent roles are real entry points, and some may suit you better than 
 
 The same title means different work at different company sizes. At a startup, especially an early one, an AI engineer might own the database, the prompts, the front end, the deployment and the customer call, all in one week. Scope is broad, process is light, and you learn fast. You'll need to be comfortable shipping imperfect things and fixing them.
 
-At a large company, scope is narrower and deeper. You might own the retrieval layer for one product, with a high bar for reliability, security reviews, on-call rotations and code review. You'll learn how production systems are run at scale, which the Production path previews.
+At a large company, scope is narrower and deeper. You might own the retrieval layer for one product, with a high bar for reliability, security reviews, on-call rotations and code review. You'll learn how production systems are run at scale, which the Production path previews. The stack can differ too. AI teams at banks and insurers often sit inside Java/Spring or C#/.NET shops that run mostly on Azure. Your Python skills transfer, since the models, prompts, evals and retrieval work the same way, and picking up the team's main language on the job is normal.
 
 Neither is better. Notice which one excites you, because it changes which projects you should emphasize.
 

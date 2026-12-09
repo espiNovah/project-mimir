@@ -139,6 +139,7 @@ gcloud run deploy mimir-api \
   --service-account "$RUNTIME_SA" \
   --set-secrets "ANTHROPIC_API_KEY=anthropic-api-key:1,DATABASE_URL=database-url:1,AUTH_SECRET=auth-secret:1" \
   --set-env-vars "INLINE_JOBS=true,LOG_LEVEL=INFO" \
+  --no-cpu-throttling \
   --max-instances 1 \
   --allow-unauthenticated
 ```
@@ -149,7 +150,7 @@ Line by line:
 - **`--port 8000`** matches the port in your Dockerfile's `CMD`.
 - **`--service-account`** runs the app as `mimir-api` instead of the over-powered default.
 - **`--set-secrets`** maps each environment variable to a pinned secret version. Cloud Run checks at deploy time that the service account can read each one, so a missing permission fails the deploy instead of the first request.
-- **`--set-env-vars`** sets plain, non-secret configuration. `INLINE_JOBS=true` runs jobs in the API process, just as on Render's free plan.
+- **`--set-env-vars`** sets plain, non-secret configuration. `INLINE_JOBS=true` runs jobs in the API process, just as on Render's free plan. There's a catch: inline jobs run *after* the response is sent, and by default Cloud Run gives an instance CPU only while it's handling a request, so a job can stall halfway. Add `--no-cpu-throttling` to keep the CPU on. That switches the service to [instance-based billing](https://cloud.google.com/run/docs/configuring/billing-settings), which charges for the whole time an instance is up rather than per request; with `--max-instances 1` and scale-to-zero it stays small, but check your budget alert after a day.
 - **`--max-instances 1`** caps the bill and, for now, keeps startup migrations safe (see the next section).
 - **`--allow-unauthenticated`** grants `roles/run.invoker` to `allUsers`, so the whole internet can reach the URL. Without it, only callers with an IAM identity could. Your app's own login still protects the routes that matter.
 
@@ -217,7 +218,7 @@ The bigger hammer is `gcloud projects delete YOUR_PROJECT_ID`. It stops billing 
 
 #### The same ideas on AWS and Azure
 
-On AWS, the closest match is **Amazon ECS on Fargate**: your image goes in ECR, secrets in AWS Secrets Manager, permissions in IAM roles, and logs in CloudWatch. On Azure it's **Azure Container Apps**, with Azure Container Registry, Key Vault, managed identities and Azure Monitor. The names change; a container, a runtime identity with least privilege, secrets in a manager, and logs you can search do not. Google Cloud also hosts models (Gemini, and Claude models too) through Vertex AI, where your service account calls the model with IAM instead of an API key. That's one reason companies already on a cloud often buy models through it.
+On AWS, the closest match is **Amazon ECS on Fargate**: your image goes in ECR, secrets in AWS Secrets Manager, permissions in IAM roles, and logs in CloudWatch. On Azure it's **Azure Container Apps**, with Azure Container Registry, Key Vault, managed identities and Azure Monitor. The names change; a container, a runtime identity with least privilege, secrets in a manager, and logs you can search do not. Google Cloud also hosts models (Gemini, and Claude models too) through Vertex AI, where your service account calls the model with IAM instead of an API key. That's one reason companies already on a cloud often buy models through it. [Managed Model Platforms](#/lessons/production/managed-model-platforms) shows how to call models through Amazon Bedrock, Azure OpenAI and Vertex AI.
 
 </div>
 

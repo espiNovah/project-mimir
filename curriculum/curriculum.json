@@ -805,7 +805,7 @@
     {
       "id": "agentic",
       "title": "Agentic Systems",
-      "hours": 430,
+      "hours": 435,
       "optional": false,
       "description": "The heart of the curriculum. Build agents from scratch, learn when not to, connect them to the world with tools and MCP, and make them safe and measurable.",
       "sections": [
@@ -1131,6 +1131,12 @@
               "file": "agentic/safety/approvals_and_permissions.md"
             },
             {
+              "id": "ai-governance-and-regulated-data",
+              "title": "AI Governance and Regulated Data",
+              "description": "The EU AI Act, NIST AI RMF, HIPAA and GDPR for LLM features, plus audit trails and PII handling.",
+              "file": "agentic/safety/ai_governance_and_regulated_data.md"
+            },
+            {
               "id": "project-break-your-own-agent",
               "title": "Project: Break Your Own Agent",
               "description": "Red-team your agent, then harden it with structural defenses.",
@@ -1164,7 +1170,7 @@
     {
       "id": "production",
       "title": "Production & LLMOps",
-      "hours": 210,
+      "hours": 247,
       "optional": false,
       "description": "Take your work from \"runs on my laptop\" to \"runs for real users\": deployed, observable, affordable and secure.",
       "sections": [
@@ -1180,6 +1186,12 @@
               "file": "production/deployment/one_real_cloud.md"
             },
             {
+              "id": "managed-model-platforms",
+              "title": "Managed Model Platforms",
+              "description": "Call models through Amazon Bedrock, Azure OpenAI and Vertex AI, and know why companies do.",
+              "file": "production/deployment/managed_model_platforms.md"
+            },
+            {
               "id": "deploying-to-the-cloud",
               "title": "Environments and Releases",
               "description": "Staging and production, release checklists and rolling back.",
@@ -1190,6 +1202,12 @@
               "title": "A Server of Your Own (Optional)",
               "description": "Run your app on a Linux VPS with SSH, systemd and a reverse proxy.",
               "file": "production/deployment/a_server_of_your_own.md"
+            },
+            {
+              "id": "kubernetes-and-terraform",
+              "title": "Kubernetes and Terraform (Optional)",
+              "description": "Enough Kubernetes and Terraform to read, run and change them at work.",
+              "file": "production/deployment/kubernetes_and_terraform.md"
             },
             {
               "id": "project-hello-production",
@@ -1311,6 +1329,26 @@
               "title": "Project: Ship It",
               "description": "Your agent in production, with tracing, CI evals and a runbook.",
               "file": "production/reliability/project_ship_it.md",
+              "project": true
+            }
+          ]
+        },
+        {
+          "id": "integrations",
+          "title": "Integrations",
+          "description": "Connect AI features to the business systems a client already runs, then prove they paid off.",
+          "lessons": [
+            {
+              "id": "integrating-with-business-systems",
+              "title": "Integrating With Business Systems",
+              "description": "OAuth apps, webhooks, SSO and role-based access, and when not to use an agent.",
+              "file": "production/integrations/integrating_with_business_systems.md"
+            },
+            {
+              "id": "project-deploy-into-someone-elses-stack",
+              "title": "Project: Deploy Into Someone Else's Stack",
+              "description": "A forward-deployed simulation: ship an agent into a client's ticketing system and report its impact.",
+              "file": "production/integrations/project_deploy_into_someone_elses_stack.md",
               "project": true
             }
           ]

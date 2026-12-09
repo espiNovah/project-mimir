@@ -578,9 +578,56 @@ Phases 0–3 are done, and Phase 4 is partly done. This plan finishes the requir
 | 10. Getting Hired (done 2026-10-31) | Your First Contribution, Networking and Referrals, Running a Job Search, Freelance and Contract Work, Behavioral Interviews, Offers and Negotiation, System Design Basics, AI System Design (8) | Write the Outreach Sprint project. Evidence for 3 Hired briefs |
 | P. Provider neutrality (done 2026-10-31) | none | Added after a bias audit on 2026-10-29: 38 lessons had Anthropic code and none had code for another provider. Backfill an "On other providers" section into every earlier lesson with model-calling code (lessons written from Batch 6 on include one already). Your First API Call shows the same request with the OpenAI SDK and a local open model via Ollama. Add a provider comparison page next to the Current Models page (messages, tool calls, structured output, streaming, caching). Prompt Lab and Messy-Text Extractor compare models across two providers; Port Your Agent requires an open model; the Capstone allows any provider. *Done:* 36 lessons now have an "On other providers" section (including Next.js and the AI SDK, which the first audit missed because it calls models through the AI SDK), the Provider Comparison page is live at `#/providers` and linked from Current Models, Prompt Lab and Messy-Text Extractor require a second provider (Ollama counts), and Terminal Chatbot and Agent Loop From Scratch have second-provider extra credit. |
 | 11. Final review (done 2026-10-31) | none | Expand Writing a Good README (863 words). Make chunk IDs stable across re-ingestion (Chat With Your Docs vs the RAG Eval Harness dataset). A consistency pass across the curriculum. Recheck each path's hour estimate against what it assigns. Tick off the checkboxes in this roadmap |
-| 12–13. Electives (optional) | ML: 8 lessons. Research: 17 lessons | ML: 4 briefs. Research: 5 briefs |
+| 12–13. Electives (done) | ML: 8 lessons. Research: 17 lessons | ML: 4 briefs. Research: 5 briefs |
+| 14. Job-market gaps (done 2026-11-09) | Managed Model Platforms (Production → Deployment, after One Real Cloud), Kubernetes and Terraform, Enough to Read Them (Production → Deployment, optional), Integrating With Business Systems (new Production section, Integrations), AI Governance and Regulated Data (Agentic → Safety, after Approvals and Permissions) (4) | Write the project Deploy Into Someone Else's Stack (Integrations). Fix-ups: a "Hard filters" section in Running a Job Search, the 2026 market reports in Reading Job Postings, a Java/C# note in AI Roles Explained, a link from One Real Cloud to Managed Model Platforms. Add the new lessons to `curriculum.json` and raise Production and Agentic hours. Based on an 80-posting audit of live AI-engineer ads on 2026-11-09 (see "Batch 14 plan" below) |
 
 Each batch takes about 20–30 minutes of agent time plus review.
+
+### Batch 14 plan
+
+**Why.** On 2026-11-09 we read 80 live AI-engineer postings: 43 from AI labs, scale-ups and forward-deployed roles, and 37 from banks, insurers, health, government contractors, consultancies and junior roles. We also compared four market reports covering about 60,000 postings. The required paths cover every top-ten skill. The gaps were cloud LLM platforms (the AWS and Azure families are each named about 11 times in the enterprise set; GCP, which we teach, is the least asked of the three), Kubernetes/Terraform (0 lessons; 16–29% of postings in the reports), customer-facing integration work (25 of 43 tech postings require customer work), and governance (11 of 37 enterprise postings).
+
+1. **Managed Model Platforms** (`production/deployment/managed_model_platforms.md`, about 5 h).
+   - Why companies call models through a cloud instead of the provider: billing, IAM, data residency, private networking, existing contracts.
+   - Amazon Bedrock (Converse API, model access, IAM), Azure OpenAI and Azure AI Foundry (deployments, API versions, Entra ID auth), and Vertex AI.
+   - Azure AI Search and Bedrock Knowledge Bases as managed RAG, mapped onto what Core → RAG taught.
+   - Hands-on on Vertex, reusing the One Real Cloud project so no new account is needed. Bedrock and Azure code go under Deferred verification.
+   - Knowledge check, and an "On other providers" section.
+2. **Kubernetes and Terraform, Enough to Read Them** (`production/deployment/kubernetes_and_terraform.md`, optional, about 6 h). Scope: reading and making small changes, not operating a cluster.
+   - Run the Docker image from Core on a local `kind` cluster: Deployment, Service, ConfigMap, Secret, probes.
+   - Read a Terraform file that describes the Cloud Run service from One Real Cloud, then `terraform plan` it.
+   - When each tool shows up in a job, and what to say about them in an interview.
+3. **Integrating With Business Systems** (`production/integrations/integrating_with_business_systems.md`, about 6 h).
+   - OAuth 2.0 authorization-code flow as a third-party app, scopes and token refresh.
+   - Webhooks with signature verification and idempotency, pagination and rate limits of SaaS APIs.
+   - SSO and role-based access concepts (Okta/Entra, SAML vs OIDC), and acting on behalf of a user.
+   - A short Text-to-SQL section with read-only credentials.
+   - When a deterministic integration beats an agent.
+4. **Project: Deploy Into Someone Else's Stack** (`production/integrations/project_deploy_into_someone_elses_stack.md`, about 20 h). A forward-deployed simulation.
+   - The "client" system is a GitHub organization the learner creates, used as a ticketing system. A GitHub App gives real OAuth, scoped permissions and signed webhooks for free.
+   - An agent triages and drafts replies to new issues, with human approval before posting.
+   - Deliverables: a one-page discovery and scope doc, a recorded demo, and an impact report (baseline handling time vs. with the agent, error rate from an eval set). The report is written for a non-technical stakeholder.
+   - Evidence section; HubSpot or Zendesk as extra credit; the prompt-injection test that every Agentic and Production brief has.
+5. **AI Governance and Regulated Data** (`agentic/safety/ai_governance_and_regulated_data.md`, about 5 h).
+   - The EU AI Act risk tiers, the NIST AI RMF, and what HIPAA, GDPR and SOC 2 mean for an LLM feature.
+   - Data handling: PII redaction, retention, zero-data-retention and vendor terms, data residency.
+   - Audit trails for agent actions, and model and system cards.
+   - The exercise adds an audit log and PII redaction to the agent from Approvals and Permissions.
+
+**Fix-ups.**
+- **Running a Job Search:** a "Hard filters" section covering:
+  - Entry roles are about 5–10% of postings.
+  - "Junior" often means 2–4 years.
+  - Degree requirements and "or equivalent experience".
+  - Clearance and travel.
+  - Employers that accept projects as evidence.
+- **Reading Job Postings:** link the 2026 market reports.
+- **AI Roles Explained:** banks and insurers often want Java or C#.
+- **One Real Cloud:** point its AWS/Azure paragraph to Managed Model Platforms.
+
+**Runs as:** 3 writer agents (1+2, 3+4, 5 plus fix-ups), then the usual audit.
+
+**Hours:** Production 210 → about 247; Agentic 430 → about 435.
 
 ### Open decisions
 
@@ -617,3 +664,9 @@ Agents work without API keys, Docker or a Render account, so some code has only 
 - [ ] Batch P, with an OpenAI key: the OpenAI snippets in Your First API Call, Timeouts/Retries (check a real `insufficient_quota` fills `exc.code`), Citations and Grounding, Streaming in the Browser (check Stop closes the upstream connection), React Essentials, Rapid UIs and Long Context (check `cached_tokens` on the second call); the error OpenAI returns when a tool message is missing (The Agent Loop states it from memory); and the Provider Comparison page's claims about `chat.completions.parse` and `responses.parse`.
 - [ ] Batch 11, against real Postgres: the chunk table with a `text PRIMARY KEY` and `chunk_id()` IDs, re-ingesting the same docs gives the same IDs, and the hybrid-search SQL still joins on the text IDs (Chunking and Vector Databases, Hybrid Search and Reranking).
 - [ ] Browser checks: the Meta hiring-process page says candidates use only its built-in AI assistant (Coding Interviews), and the Runestone pythonds3 chapter names match the Complexity lesson.
+- [ ] Batch 14, Managed Model Platforms: the Vertex setup (enable the API, ADC login, `roles/aiplatform.user`), `llm.py` and `compare.py` (`AnthropicVertex`, and `genai.Client(enterprise=True)`, which older docs call `vertexai=True`), and whether Vertex serves the default Gemini ID `gemini-3.5-flash-lite`. With AWS and Azure accounts: `bedrock_demo.py` (`AnthropicBedrockMantle`, boto3 `converse`) and `azure_demo.py` (key and Entra ID token auth).
+- [ ] Batch 14, Kubernetes and Terraform: `kind create cluster` and `kind load`, the Secret command, `k8s/app.yaml` with `/health` and `/live` probes, rollout and `rollout undo`; `infra/main.tf` (google provider ~> 8.0), `imports.tf`, `terraform plan`, the `-target` recreate path and `destroy`.
+- [ ] Batch 14, Integrating With Business Systems and Deploy Into Someone Else's Stack, against a real GitHub App: `oauth_app.py` (PKCE, refresh-token rotation), `webhook.py` through `npx smee-client` (smee-client 5 re-encodes JSON, so check signatures still verify) and on Cloud Run, the Postgres read-only role SQL, the app JWT and installation token narrowed to `issues: read`, the `support-leads` team check, posting as the approver, and `GET /app/hook/deliveries` with redelivery.
+- [ ] Batch 14, `--no-cpu-throttling` (added to One Real Cloud and the Environments and Releases release script): inline jobs finish after the response, and the instance-based bill stays within the free tier at `--max-instances 1`.
+- [ ] Batch 14, with a real key: `uv run governed_agent.py` (AI Governance and Regulated Data); tested only against a fake client.
+- [ ] Batch 14 browser checks: the HHS de-identification page (AI Governance) returns 403 to scripts, and github.com/aws-samples/amazon-bedrock-workshop returned 504 (Managed Model Platforms).

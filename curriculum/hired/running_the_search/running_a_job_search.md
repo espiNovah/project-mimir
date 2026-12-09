@@ -13,7 +13,7 @@ This section contains a general overview of topics that you will learn in this l
 - Running your search as a project with a pipeline tracker.
 - The hiring funnel and its conversion rates.
 - Weekly targets for things you control.
-- Where to find roles, and applying well instead of mass-applying.
+- Where to find roles, the hard filters on them, and applying well instead of mass-applying.
 - Handling silence and rejection.
 - Recognizing and avoiding job scams.
 - Looking after yourself, and changing the plan when the data says so.
@@ -123,6 +123,25 @@ Spread your search over a few channels, and use `source` in your tracker to lear
 - **Your old field.** A company in healthcare, finance, logistics or education that's adding AI may value your domain knowledge more than an AI-first startup would.
 
 Also consider **adjacent roles**: forward-deployed, solutions, support engineering at an AI company, or a technical role at your current employer that touches AI. They can be a bridge, as can the paid projects in the next lesson, Freelance and Contract Work.
+
+### Hard filters
+
+Some parts of the market are closed to you no matter how well you apply, and it's better to know that before you spend weeks on them. Here is what recent data says.
+
+- **Entry-level roles are scarce.** Only about 5 to 10% of AI engineer postings are entry-level. InterviewStack.io's analysis of 3,449 postings in May 2026 found 6% entry-level; its June 2026 analysis of 4,155 postings found 5.1% entry-level plus 4.5% junior. Most postings are mid-level or senior.
+- **"Junior" often means two to four years.** Many junior postings still expect a few years of professional software experience, and in senior-leaning samples, "5+ years" is the most common single requirement.
+- **Degrees are common, but often negotiable.** In an audit of 37 enterprise postings in November 2026, 28 mentioned a degree, and about 11 of those 28 also accepted "or equivalent experience." Read the full sentence before you rule yourself out.
+- **Government-contractor roles usually need a security clearance**, which in practice usually means US citizenship and a process that takes months. They're closed to most career changers, so don't spend your best applications on them.
+- **Forward-deployed roles often involve travel**, commonly 20 to 50% of your time at customer sites. Check that number before you apply if travel doesn't fit your life.
+
+The good news is that some employers say plainly that they'll accept evidence instead of experience. In 2026, Valtech's Jr. AI Native Engineer, Accenture Germany's Junior AI Native Software Engineer, NewsBreak's new-grad Applied AI Engineer and ShyftLabs' Associate AI Engineer postings all named personal projects, hackathons or open-source work as acceptable evidence, and ElevenLabs' forward-deployed engineer posting counted customer work done in a student club. Those are the postings to look for: phrases like "or equivalent experience," "portfolio," "projects you've shipped," "new grad" or "career changers welcome."
+
+What to do about the filters:
+
+- **Target the openings.** Spend your tailored applications on postings that are entry-level, junior with a flexible bar, or that explicitly accept projects. Use the `notes` column in your tracker to record which filter, if any, a posting has.
+- **Lead with your portfolio.** Where a posting asks for years you don't have, your [case studies](#/lessons/hired/case-studies-and-demos) are the substitute. A deployed project with evals, traces and tests is the "equivalent experience."
+- **Use referrals.** A referral, as in [Networking and Referrals](#/lessons/hired/networking-and-referrals), can get a person to read your application when a filter would otherwise screen it out.
+- **Consider bridges.** [Freelance and Contract Work](#/lessons/hired/freelance-and-contract-work) builds paid experience that counts toward the years, and the adjacent roles above can turn into AI roles after a year.
 
 ### Applying well beats mass-applying
 

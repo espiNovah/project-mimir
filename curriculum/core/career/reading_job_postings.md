@@ -84,6 +84,14 @@ for skill, n in counts.most_common(15):
 
 The `SYNONYMS` dictionary is where the real thinking happens. Deciding that "retrieval" and "vector search" are the same skill is a judgment call, so write your rules down. You'll scale this up to twenty postings in Project: Role Map.
 
+Other people have run much bigger tallies. A few 2026 analyses are worth reading next to your own:
+
+- Alexey Grigorev and Valeriia Kuka's write-up of [what 1,000 job descriptions reveal](https://aishippingblog.com/p/what-1000-job-descriptions-reveal) (March 2026) classified about 900 "AI engineer" postings from five cities in Europe and the US by role type and skill.
+- InterviewStack.io's [AI Engineer in 2026](https://interviewstack.io/blog/how-ai-is-changing-ai-engineer-2026) (June 2026) covers 4,155 postings on its own job board, including a breakdown by seniority. Its May 2026 [analysis of 3,449 postings](https://dev.to/gnana_6392e836fd500a957dc/ai-engineer-skills-companies-want-in-2026-3449-posting-analysis-5f9l) focuses on skills.
+- Lightcast's [Four Takeaways from the 2026 Stanford AI Index](https://lightcast.io/resources/blog/stanford-ai-2026) zooms out to AI skills across all job postings, by country and US state.
+
+Treat each one as a sample with its own biases, not as ground truth. Each was drawn from one job board or one set of cities, used its own rules for tagging seniority and merging skills, and was published by someone with an interest in the result: a course, a job board, a data vendor. Where they agree, such as Python, RAG, evals and cloud near the top, you can lean on it. Where they disagree, trust your own tally of the postings you'd actually apply to.
+
 ### Applying without every box ticked
 
 Hiring managers know their postings are wish lists. What they're really asking is "Can this person do the responsibilities, and will they learn the rest quickly?" You answer that with evidence:

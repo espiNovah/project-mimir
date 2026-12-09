@@ -188,7 +188,7 @@ ENV_FILE=$(mktemp)
 gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --port 8000 \
   --service-account "$SA" --env-vars-file "$ENV_FILE" \
   --set-secrets "$(grep -v '^#' "deploy/$ENV.secrets")" \
-  --max-instances 2 --no-traffic --tag candidate
+  --no-cpu-throttling --max-instances 2 --no-traffic --tag candidate
 CANDIDATE=$(gcloud run services describe "$SERVICE" --region "$REGION" --format json | python3 -c \
   "import json,sys; print(next(t['url'] for t in json.load(sys.stdin)['status']['traffic'] if t.get('tag') == 'candidate'))")
 
