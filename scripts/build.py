@@ -32,23 +32,27 @@ HERO_LEAD_HTML = (
 )
 
 # The hero terminal: a short agent run of the kind the curriculum teaches you to build.
-# Each row is (css class, label, text, typed?). app.js types the "typed" rows once on first load.
+# Each row is (css class, label, text, mode). app.js plays the run once on first load:
+# "type" rows are typed like a person, "stream" rows arrive in chunks like model output,
+# "result" rows appear after a short spinner. Without JavaScript the finished run is shown.
 TERMINAL = [
-    ("u", "user", "Which open issues mention billing?", True),
-    ("tool", "tool", 'search_issues("billing")', True),
-    ("res", "", "← 3 results", False),
-    ("tool", "tool", "summarize([412, 418, 431])", True),
-    ("res", "", '← "2 duplicate charges, 1 refund"', False),
-    ("ok", "agent", "#412 = #431, one bug. #418 is a refund.", True),
+    ("u", "user", "Which open issues mention billing?", "type"),
+    ("tool", "tool", 'search_issues("billing")', "stream"),
+    ("res", "", "← 3 results", "result"),
+    ("tool", "tool", "summarize([412, 418, 431])", "stream"),
+    ("res", "", '← "2 duplicate charges, 1 refund"', "result"),
+    ("ok", "agent", "#412 = #431, one bug. #418 is a refund.", "stream"),
 ]
 
 
 def terminal_html():
     rows = []
-    for cls, label, text, typed in TERMINAL:
+    for cls, label, text, mode in TERMINAL:
         prefix = f'<span class="{cls}">{label:<5} ›</span> ' if label else '      '
-        rows.append(f'<span class="tl{" typed" if typed else ""}">{prefix}<span class="{"tx" if typed else "res"}">{e(text)}</span></span>')
-    rows.append('<span class="tl"><span class="ok">✓ done</span><span class="res"> · 2 tool calls · eval 18/20 · traced</span> <span class="cur"></span></span>')
+        text_cls = "tx res" if mode == "result" else "tx"
+        rows.append(f'<span class="tl" data-mode="{mode}">{prefix}<span class="{text_cls}">{e(text)}</span></span>')
+    rows.append('<span class="tl" data-mode="result"><span class="tx"><span class="ok">✓ done</span>'
+                '<span class="res"> · 2 tool calls · eval 18/20 · traced</span></span> <span class="cur"></span></span>')
     return "".join(rows)  # each row is display:block, so no newlines between them
 
 FAQ = [
@@ -64,13 +68,27 @@ FAQ = [
      "It follows the method of The Odin Project: one ordered path, written lessons that link the best free material instead of recording new lectures, and a project you build and publish on GitHub every few lessons."),
 ]
 
-WHO = [
-    ("AI Engineer", "Builds LLM features into products: retrieval, structured extraction, evals and APIs."),
-    ("Agent Engineer", "Designs tools and agent loops that complete multi-step work on their own."),
-    ("AI Solutions Engineer", "Works with customers to turn messy workflows into working AI systems."),
-    ("Master's & research", "The Research Track covers the math, RL, planning and research skills a degree expects."),
-    ("AI safety", "The AI Safety path prepares you for safety fellowships, hackathons and research engineering roles: evals, red-teaming, interpretability and AI control."),
+# "Who it's for": one line per role and the paths it leans on most (path ids, or a
+# (label, path id) pair when the focus is a section inside a path).
+ROLES = [
+    ("AI Engineer", "Ship LLM features into real products: retrieval, structured output, evals and APIs.",
+     ["core", "production"]),
+    ("Agent Engineer", "Design the tools and agent loops that finish multi-step work on their own.",
+     ["agentic", "production"]),
+    ("Solutions Engineer", "Sit with customers and turn their messy workflows into working AI systems.",
+     ["agentic", ("Integrations", "production")]),
+    ("Master's & research", "Learn the math, reinforcement learning and planning that a degree or research lab expects.",
+     ["ml", "research"]),
+    ("AI Safety", "Prepare for safety fellowships and research engineering: evals, red-teaming, interpretability and control.",
+     ["ml", "safety"]),
 ]
+
+# One-line summaries for the electives list on the home page.
+ELECTIVE_BLURBS = {
+    "ml": "What's under the hood: a tiny GPT, open models and fine-tuning.",
+    "research": "Math, reinforcement learning and planning, for a master's or research roles.",
+    "safety": "Evals, red-teaming, interpretability and AI control.",
+}
 
 e = html.escape
 
@@ -99,18 +117,39 @@ def json_ld(manifest):
 
 
 def render_index(manifest):
-    path_items = []
+    paths = {p["id"]: p for p in manifest["paths"]}
+    path_rows, elective_rows = [], []
     for i, p in enumerate(manifest["paths"], 1):
         total, projects = lesson_count(p)
-        tag = ' <span class="tag optional">Elective</span>' if p.get("optional") else ""
-        path_items.append(f"""        <li><a class="path-card" href="#/paths/{p['id']}" data-path="{p['id']}">
-          <span class="num">{i:02d}</span>
-          <div><h3>{e(p['title'])}{tag}</h3><p>{e(p['description'])}</p></div>
-          <div class="meta"><span>{total} lessons · {projects} projects</span><div class="progress"><i></i></div></div>
-          <span class="arrow" aria-hidden="true">↗</span>
-        </a></li>""")
-    who = "\n".join(f'        <li><h3>{e(t)}</h3><p>{e(d)}</p></li>' for t, d in WHO)
-    faq = "\n".join(f'        <details class="faq-item"><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>' for q, a in FAQ)
+        counts = f"{total} lessons · {projects} project{'' if projects == 1 else 's'}"
+        if p.get("optional"):
+            blurb = ELECTIVE_BLURBS.get(p["id"], p["description"])
+            elective_rows.append(f"""          <li><a class="ele-row" href="#/paths/{p['id']}" data-path="{p['id']}">
+            <span class="num">{i:02d}</span><h4>{e(p['title'])}</h4><p>{e(blurb)}</p>
+            <span class="arrow sm" aria-hidden="true">↗</span>
+          </a></li>""")
+            continue
+        start = i == 1
+        badge = ' <span class="badge">Start here</span>' if start else ""
+        path_rows.append(f"""          <li><a class="path-row{' start' if start else ''}" href="#/paths/{p['id']}" data-path="{p['id']}">
+            <span class="num">{i:02d}</span>
+            <div><h3><span class="name">{e(p['title'])}</span>{badge}</h3><div class="meta">{counts}</div><div class="progress" hidden><i></i></div></div>
+            <p>{e(p['description'])}</p>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a></li>""")
+
+    def focus_link(f):
+        label, pid = (f if isinstance(f, tuple) else (paths[f]["title"], f))
+        return f'<a href="#/paths/{pid}">{e(label)}</a>'
+    tabs, panels = [], []
+    for i, (role, line, focus) in enumerate(ROLES):
+        sel = "true" if i == 0 else "false"
+        tabs.append(f'<button class="seg-b" type="button" role="tab" id="role-tab-{i}" aria-controls="role-{i}" aria-selected="{sel}"{"" if i == 0 else " tabindex=\"-1\""}>{e(role)}</button>')
+        panels.append(f"""          <div class="role-panel" role="tabpanel" id="role-{i}" aria-labelledby="role-tab-{i}">
+            <p class="role-line">{e(line)}</p>
+            <p class="role-focus"><span>Where you'll spend the most time</span>{''.join(focus_link(f) for f in focus)}</p>
+          </div>""")
+    faq = "\n".join(f"""        <details class="faq-item"{' open' if i == 0 else ''}><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>""" for i, (q, a) in enumerate(FAQ))
     first = manifest["paths"][0]
     total_lessons = sum(lesson_count(p)[0] for p in manifest["paths"])
     total_projects = sum(lesson_count(p)[1] for p in manifest["paths"])
@@ -219,34 +258,53 @@ def render_index(manifest):
         </ul>
       </section>
 
-      <section aria-labelledby="paths-title">
-        <h2 class="section-title" id="paths-title">The curriculum</h2>
-        <ol class="paths">
-{chr(10).join(path_items)}
+      <section class="home-sec" aria-labelledby="paths-title">
+        <div class="sec-head">
+          <div class="kicker">The curriculum</div>
+          <h2 id="paths-title">One path. Zero to hired.</h2>
+          <p>Six required paths in order, a real project every few lessons, and three electives for when you want to go deeper.</p>
+        </div>
+        <ol class="path-rows">
+{chr(10).join(path_rows)}
         </ol>
+        <div class="deeper">
+          <div class="deeper-head"><h3>Go deeper</h3><span>Optional electives, whenever you want the theory</span></div>
+          <ol class="ele-rows">
+{chr(10).join(elective_rows)}
+          </ol>
+        </div>
       </section>
 
-      <section class="home-block" aria-labelledby="who-title">
-        <h2 class="section-title" id="who-title">Who it's for</h2>
-        <ul class="who">
-{who}
-        </ul>
+      <section class="home-sec" aria-labelledby="who-title">
+        <div class="sec-head">
+          <div class="kicker">Who it's for</div>
+          <h2 id="who-title">Built for the job you want.</h2>
+          <p>Every route shares the same foundations, then leans into what your role needs.</p>
+        </div>
+        <div class="roles">
+          <div class="seg-wrap"><div class="seg" role="tablist" aria-label="Choose a role">{''.join(tabs)}</div></div>
+{chr(10).join(panels)}
+        </div>
       </section>
 
-      <section class="home-block faq-block" aria-labelledby="faq-title">
-        <h2 class="section-title" id="faq-title">Frequently asked questions</h2>
+      <section class="home-sec" aria-labelledby="faq-title">
+        <div class="sec-head">
+          <div class="kicker">FAQ</div>
+          <h2 id="faq-title">Questions, answered.</h2>
+        </div>
         <div class="faq">
 {faq}
         </div>
       </section>
 
-      <section class="contact" aria-labelledby="cta-title">
+      <section class="closing" aria-labelledby="cta-title">
         <h2 id="cta-title">Start building today<span class="period">.</span></h2>
-        <p>No sign-up and no fees. Open the first lesson and build your first project this week.</p>
+        <p>No sign-up and no fees. Open the first lesson and ship your first project this week.</p>
         <div class="actions">
-          <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])} →</a>
-          <a class="btn secondary" href="{REPO_URL}" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])} <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="{REPO_URL}" target="_blank" rel="noopener">View on GitHub ↗</a>
         </div>
+        <ul class="trust" aria-label="At a glance"><li>Free forever</li><li>Open source</li><li>Self-paced</li><li>Projects on your GitHub</li></ul>
       </section>
     </div>
   </main>
