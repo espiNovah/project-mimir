@@ -5,7 +5,7 @@
     {
       "id": "foundations",
       "title": "Foundations",
-      "hours": 390,
+      "hours": 396,
       "optional": false,
       "description": "Set up a real developer environment, learn Python, Git and how the web works, then build your first app on a language model.",
       "sections": [
@@ -239,6 +239,12 @@
               "file": "foundations/python/complexity_and_core_data_structures.md"
             },
             {
+              "id": "recursion-trees-and-graphs",
+              "title": "Recursion, Trees and Graphs",
+              "description": "Recursion, linked lists, binary search trees, and walking graphs with BFS and DFS.",
+              "file": "foundations/python/recursion_trees_and_graphs.md"
+            },
+            {
               "id": "reading-code-and-docs",
               "title": "Reading Code and Docs",
               "description": "Find your way around someone else's codebase and its documentation.",
@@ -429,7 +435,7 @@
     {
       "id": "core",
       "title": "AI Engineering Core",
-      "hours": 470,
+      "hours": 476,
       "optional": false,
       "description": "The everyday skills of an AI engineer: prompting, evals, structured outputs, classic ML, backends, retrieval and a real frontend.",
       "sections": [
@@ -538,6 +544,12 @@
               "title": "Overfitting and Baselines",
               "description": "Why a simple baseline comes first.",
               "file": "core/ml_essentials/overfitting_and_baselines.md"
+            },
+            {
+              "id": "unsupervised-learning",
+              "title": "Unsupervised Learning and Clustering",
+              "description": "Find structure without labels: k-means by hand and with scikit-learn, choosing k, and PCA.",
+              "file": "core/ml_essentials/unsupervised_learning.md"
             },
             {
               "id": "project-beat-the-baseline",
@@ -1358,7 +1370,7 @@
     {
       "id": "ml",
       "title": "ML Foundations",
-      "hours": 120,
+      "hours": 138,
       "optional": true,
       "description": "Optional, but recommended. Understand what's under the hood: build a tiny GPT, serve open models and fine-tune them.",
       "sections": [
@@ -1378,6 +1390,24 @@
               "title": "Matrices and Probability",
               "description": "Transformations and distributions, intuitively.",
               "file": "ml/math/matrices_and_probability.md"
+            },
+            {
+              "id": "solving-linear-systems",
+              "title": "Solving Linear Systems",
+              "description": "Equations as Ax = b, determinants, inverses and eigenvalues, by hand and with NumPy.",
+              "file": "ml/math/solving_linear_systems.md"
+            },
+            {
+              "id": "counting-and-probability",
+              "title": "Counting and Probability",
+              "description": "Permutations, combinations, pass@k and Bayes with real numbers, checked by simulation.",
+              "file": "ml/math/counting_and_probability.md"
+            },
+            {
+              "id": "derivatives-and-gradients",
+              "title": "Derivatives and Gradients by Hand",
+              "description": "Derivative rules, the gradient of a loss, and gradient descent worked with numbers.",
+              "file": "ml/math/derivatives_and_gradients.md"
             },
             {
               "id": "project-similarity-by-hand",

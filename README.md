@@ -52,7 +52,7 @@ In the repo, go to **Settings → Pages**. Under **Build and deployment**, set S
 
 ## Status
 
-All nine paths are fully written: 250 lessons and projects, with no outlines left.
+All nine paths are fully written: 255 lessons and projects, with no outlines left.
 
 - **Required paths** (Foundations, AI Engineering Core, Agentic Systems, Production & LLMOps, Capstone, Getting Hired): fully written lessons and projects.
 - **Electives** (ML Foundations, Research Track): fully written lessons and projects, each project with its evidence checklist.

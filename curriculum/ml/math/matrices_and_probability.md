@@ -210,7 +210,7 @@ P(A | B) = (P(B | A) * P(A)) / P(B)
 - `P(B | A)` is the **likelihood**: how likely the evidence B is if hypothesis A is true.
 - `P(A | B)` is the **posterior**: your updated belief about A after observing evidence B.
 
-In LLM evaluation, Bayes' rule explains why high test accuracy can be misleading on rare events. If an evaluation dataset has a 1% base rate of security vulnerabilities, and an automated judge has a 95% true-positive rate and a 5% false-positive rate, a flagged vulnerability only has about a 50% chance of being a real vulnerability. Understanding conditional probability prevents you from misinterpreting evaluation benchmarks.
+In LLM evaluation, Bayes' rule explains why high test accuracy can be misleading on rare events. If an evaluation dataset has a 1% base rate of security vulnerabilities, and an automated judge has a 95% true-positive rate and a 5% false-positive rate, a flagged vulnerability only has about a 16% chance of being a real vulnerability: of every 10,000 files, about 95 real vulnerabilities are flagged, but so are about 495 safe files. Understanding conditional probability prevents you from misinterpreting evaluation benchmarks. You will work through an example like this one, step by step with a table of counts, in [Counting and Probability](#/lessons/ml/counting-and-probability).
 
 ### Softmax, logits, and temperature
 
@@ -293,5 +293,5 @@ The questions below confirm that you have mastered the core ideas in this lesson
 This section contains helpful links to related content. It isn't required, so consider it supplemental.
 
 - [Immersive Linear Algebra](https://immersivemath.com/ila/index.html) is a fully interactive digital textbook with 3D rotatable figures for matrix operations.
-- [Distill.pub: Visual Information Theory](https://distill.pub/2016/misread-tsne/) provides visual explanations of probability, entropy, and high-dimensional transformations.
+- [Visual Information Theory](https://colah.github.io/posts/2015-09-Visual-Information/) by Christopher Olah gives visual explanations of probability distributions, entropy and cross-entropy.
 - [Stanford CS229 Linear Algebra Review and Reference](https://cs229.stanford.edu/summer2020/cs229-linalg.pdf) is a concise 26-page reference sheet covering matrix norms, eigenvalues, and matrix calculus notation.

@@ -11,6 +11,7 @@ This section contains a general overview of topics that you will learn in this l
 - Making decisions with `if`, `elif` and `else`.
 - Comparison operators and combining conditions with `and`, `or` and `not`.
 - Truthy and falsy values.
+- Truth tables, De Morgan's laws and short-circuit evaluation.
 - Repeating work with `while` loops.
 - Looping over sequences with `for` and `range()`.
 - Controlling loops with `break` and `continue`.
@@ -69,6 +70,50 @@ That `not answer` line works because Python can treat any value as true or false
 Mixing tabs and spaces, or indenting one line by three spaces and the next by four, gives you `IndentationError`. VS Code inserts four spaces when you press Tab in a Python file, so let it do the work. If a block "isn't running", check that it is indented under the right `if`.
 
 </div>
+
+### Truth tables and De Morgan's laws
+
+When conditions get longer, a **truth table** keeps you honest. It lists every combination of inputs and the result. With two conditions there are only four rows:
+
+```text
+a      b      a and b   a or b   not a
+True   True   True      True     False
+True   False  False     True     False
+False  True   False     True     True
+False  False  False     False    True
+```
+
+`and` is true in exactly one row, and `or` is false in exactly one row. If you are unsure what a condition does, write out its table, or let Python print it for you with two nested `for` loops (you will meet loops below).
+
+Negating a combined condition is where bugs hide. **De Morgan's laws** say how `not` distributes:
+
+```text
+not (a and b)  ==  (not a) or (not b)
+not (a or b)   ==  (not a) and (not b)
+```
+
+In words: flip each part *and* swap `and` for `or`. Suppose a request should be retried unless it succeeded and returned some text. Both of these lines mean the same thing, and the second is usually easier to read:
+
+```python
+status, text = 500, ""
+
+retry = not (status == 200 and text)
+retry = status != 200 or not text
+print(retry)  # True
+```
+
+A common mistake is to flip the parts but keep the `and`: `status != 200 and not text` is only true when *both* went wrong, which silently skips retries for an empty 200 response.
+
+Python also **short-circuits**: it stops evaluating as soon as the answer is known. In `a and b`, if `a` is falsy, `b` never runs; in `a or b`, if `a` is truthy, `b` never runs. That lets you guard a risky check with a safe one:
+
+```python
+messages = []
+
+if messages and messages[0] == "hello":  # messages[0] never runs on an empty list
+    print("Greeting found.")
+```
+
+Swap the two sides and the program crashes with `IndexError` on an empty list, so order matters.
 
 ### While loops
 
@@ -163,6 +208,7 @@ The following questions are an opportunity to reflect on key topics in this less
 - [How does Python decide which branch of an if/elif/else chain runs?](#making-decisions)
 - [How do and, or and not combine conditions?](#making-decisions)
 - [Which values count as falsy in Python, and how does that let you shorten a condition?](#truthy-and-falsy)
+- [How do you rewrite not (a and b) without the outer not, and why does the order of the two sides in an and matter?](#truth-tables-and-de-morgan-s-laws)
 - [How can a while loop run forever, and how do break and continue change a loop's flow?](#while-loops)
 - [How do you loop over a list or a range of numbers with for?](#for-loops)
 - [When should you choose a while loop over a for loop?](#choosing-between-while-and-for)

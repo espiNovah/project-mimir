@@ -1,6 +1,6 @@
 ### Introduction
 
-In [Neural Networks, Intuitively](#/paths/foundations), you learned that a neural network is a mathematical function made of interconnected layers that process numbers. This lesson explains how that network actually learns.
+In [Neural Networks, Intuitively](#/paths/foundations), you learned that a neural network is a mathematical function made of interconnected layers that process numbers. This lesson explains how that network actually learns. If you worked through [Derivatives and Gradients by Hand](#/lessons/ml/derivatives-and-gradients), you have already done backpropagation for a one-weight model on paper; this lesson scales the same chain rule up to whole networks.
 
 The answer is **backpropagation**: an efficient algorithm that calculates, for every one of a network's parameters, exactly which direction and how far to adjust it to reduce error. Once you grasp backpropagation on a simple computation graph, every training process you will encounter—from training a tiny GPT to fine-tuning multi-billion parameter open models—reads as the exact same underlying mechanism.
 

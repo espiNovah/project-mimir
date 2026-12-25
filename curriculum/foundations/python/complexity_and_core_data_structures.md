@@ -226,6 +226,8 @@ That move, swapping a repeated search for a dict or set lookup, solves a surpris
 
 In real code, the same reasoning shows up in less tidy forms. Deduplicating scraped documents before you embed them (paying per item) is a set problem. Caching model responses by prompt is a dict problem. A job worker pulling tasks in order is a queue. When a script that was fine on test data crawls on real data, the first question to ask is "is there a hidden nested loop?"
 
+The next lesson, [Recursion, Trees and Graphs](#/lessons/foundations/recursion-trees-and-graphs), adds the structures this one left out: linked lists, trees and graphs, and the recursive thinking that walks them.
+
 ### Assignment
 
 <div class="lesson-content__panel" markdown="1">
