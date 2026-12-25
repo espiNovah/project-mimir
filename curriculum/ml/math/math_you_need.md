@@ -15,8 +15,8 @@ This section contains a general overview of topics that you will learn in this l
 - Why applied machine learning requires specific mathematical intuition rather than formal proofs.
 - How functions map inputs to outputs, and how Cartesian coordinates visualize that mapping.
 - What a slope represents, and why the rate of change is the core idea behind optimization.
-- Why the exponential function `e^x` and the natural logarithm `ln(x)` appear in almost every loss function.
-- How summation notation `sum(x_i)` translates directly into loops and vector operations in code.
+- Why the exponential function $e^x$ and the natural logarithm $\ln(x)$ appear in almost every loss function.
+- How summation notation $\sum x_i$ translates directly into loops and vector operations in code.
 - A concrete self-assessment checklist to confirm you are ready for the rest of this path.
 
 ### Why math matters in machine learning
@@ -38,15 +38,15 @@ You already worked with vectors in [Vectors and Similarity](#/paths/core) and Nu
 
 A **function** is a rule that takes an input and assigns it exactly one output. In math notation, we write:
 
-```text
+$$
 y = f(x)
-```
+$$
 
-Here, `x` is the input (the independent variable), `f` is the rule or operation, and `y` is the output (the dependent variable). For example, `f(x) = 2x + 1` takes any number, doubles it, and adds one.
+Here, $x$ is the input (the independent variable), $f$ is the rule or operation, and $y$ is the output (the dependent variable). For example, $f(x) = 2x + 1$ takes any number, doubles it, and adds one.
 
-In machine learning, models are functions. A spam classifier is a function where `x` is an email and `y` is a score between 0 and 1. A language model is a function where `x` is a sequence of preceding words and `y` is a probability distribution over the next word.
+In machine learning, models are functions. A spam classifier is a function where $x$ is an email and $y$ is a score between 0 and 1. A language model is a function where $x$ is a sequence of preceding words and $y$ is a probability distribution over the next word.
 
-When we plot a function on a **Cartesian coordinate system** (an x-axis and a y-axis), every point `(x, y)` represents an input paired with its corresponding output.
+When we plot a function on a **Cartesian coordinate system** (an x-axis and a y-axis), every point $(x, y)$ represents an input paired with its corresponding output.
 
 ![Linear functions and non-linear slope tangents](assets/images/math_slope_curve.svg)
 
@@ -63,23 +63,25 @@ print(list(zip(inputs, outputs)))
 # [(0.0, 1.0), (1.0, 3.0), (2.0, 5.0)]
 ```
 
-In linear algebra and neural networks, functions often take thousands or millions of inputs at once. A function with two inputs, `z = f(x1, x2)`, produces a surface in three dimensions rather than a line on a flat plane. A function with a million inputs produces a high-dimensional surface. Even though you cannot visualize a million-dimensional space, the underlying rules remain identical to the two-dimensional line on your screen.
+In linear algebra and neural networks, functions often take thousands or millions of inputs at once. A function with two inputs, $z = f(x_1, x_2)$, produces a surface in three dimensions rather than a line on a flat plane. A function with a million inputs produces a high-dimensional surface. Even though you cannot visualize a million-dimensional space, the underlying rules remain identical to the two-dimensional line on your screen.
 
 ### Rates of change and the slope of a curve
 
-The **slope** of a line measures its steepness: how much `y` changes when `x` increases by one unit.
+The **slope** of a line measures its steepness: how much $y$ changes when $x$ increases by one unit.
 
-```text
-slope = Δy / Δx = (y2 - y1) / (x2 - x1)
-```
+$$
+\text{slope} = \frac{\Delta y}{\Delta x} = \frac{y_2 - y_1}{x_2 - x_1}
+$$
 
-For a straight line like `y = 2x + 1`, the slope is always `2`. No matter where you stand on the line, increasing `x` by 1 increases `y` by 2.
+*In words: the slope is how far the line rises divided by how far it runs, measured between any two points on it.*
 
-Most functions in machine learning are not straight lines; they are curves. For a curve like `y = x^2`, the slope changes at every single point:
+For a straight line like $y = 2x + 1$, the slope is always $2$. No matter where you stand on the line, increasing $x$ by 1 increases $y$ by 2.
 
-- At `x = 0`, the curve is completely flat; the slope is `0`.
-- At `x = 2`, `y = 4`. If you nudge `x` slightly to `2.01`, `y` becomes `(2.01)^2 = 4.0401`. Here `Δy ≈ 0.04` for `Δx = 0.01`, meaning the slope is approximately `4`.
-- At `x = -2`, nudging `x` to the right makes `y` decrease; the slope is negative (`-4`).
+Most functions in machine learning are not straight lines; they are curves. For a curve like $y = x^2$, the slope changes at every single point:
+
+- At $x = 0$, the curve is completely flat; the slope is $0$.
+- At $x = 2$, $y = 4$. If you nudge $x$ slightly to $2.01$, $y$ becomes $(2.01)^2 = 4.0401$. Here $\Delta y \approx 0.04$ for $\Delta x = 0.01$, meaning the slope is approximately $4$.
+- At $x = -2$, nudging $x$ to the right makes $y$ decrease; the slope is negative ($-4$).
 
 ```python
 # Estimating the slope of f(x) = x^2 using a tiny step (finite difference)
@@ -94,11 +96,11 @@ print(f"Slope at x = 2: {numerical_slope(square, 2.0):.4f}")  # ~4.0000
 print(f"Slope at x = -2: {numerical_slope(square, -2.0):.4f}") # ~-4.0000
 ```
 
-The mathematical process of finding the exact slope of a function at any point is called **differentiation**, and that slope is called the **derivative**. In calculus notation, the derivative of `y` with respect to `x` is written as:
+The mathematical process of finding the exact slope of a function at any point is called **differentiation**, and that slope is called the **derivative**. In calculus notation, the derivative of $y$ with respect to $x$ is written as:
 
-```text
-dy / dx    or    f'(x)
-```
+$$
+\frac{dy}{dx} \qquad \text{or} \qquad f'(x)
+$$
 
 Why is this the central idea of machine learning?
 
@@ -114,26 +116,26 @@ This iterative process of calculating slopes and stepping downhill is **gradient
 
 Two mathematical operations show up continuously in machine learning papers and loss functions: the exponential function and the logarithm.
 
-The number `e` (Euler's number, approximately `2.71828`) is a mathematical constant that serves as the natural base for growth. The **exponential function** is written as:
+The number $e$ (Euler's number, approximately $2.71828$) is a mathematical constant that serves as the natural base for growth. The **exponential function** is written as:
 
-```text
-f(x) = e^x    or    exp(x)
-```
+$$
+f(x) = e^x \qquad \text{or} \qquad \exp(x)
+$$
 
 The exponential has two properties that make it invaluable in deep learning:
 
-1. **It is always strictly positive.** For any real number `x` (even very negative numbers), `e^x > 0`. `e^0 = 1`, `e^2 ≈ 7.39`, and `e^(-5) ≈ 0.0067`.
-2. **It turns addition into multiplication:** `e^(a + b) = (e^a) * (e^b)`.
+1. **It is always strictly positive.** For any real number $x$ (even very negative numbers), $e^x > 0$. $e^0 = 1$, $e^2 \approx 7.39$, and $e^{-5} \approx 0.0067$.
+2. **It turns addition into multiplication:** $e^{a + b} = e^a \cdot e^b$.
 
 In neural networks, raw prediction scores (called **logits**) can be any positive or negative real number. Because probabilities must always be positive and sum to 1, models use the exponential function inside the **softmax** transformation to convert arbitrary logits into positive values.
 
-The **natural logarithm**, written as `ln(x)` or `log(x)`, is the exact inverse of the exponential function:
+The **natural logarithm**, written as $\ln(x)$ or $\log(x)$, is the exact inverse of the exponential function:
 
-```text
-If y = e^x, then ln(y) = x
-```
+$$
+\text{if } y = e^x, \text{ then } \ln(y) = x
+$$
 
-The logarithm answers the question: "To what power must I raise `e` to get `y`?"
+The logarithm answers the question: "To what power must I raise $e$ to get $y$?"
 
 ```python
 import math
@@ -147,27 +149,29 @@ print(f"log({exp_val:.3f}) = {log_val:.1f}")
 
 Logarithms are essential in machine learning for two practical reasons:
 
-1. **Preventing numerical underflow:** Probabilities are numbers between 0 and 1. When calculating the probability of a 50-word sentence, a language model multiplies 50 probabilities together: `0.02 * 0.001 * 0.05 * ...`. Computers store floating-point numbers with finite precision. Multiplying dozens of small decimals together quickly underflows to exact zero. By taking the logarithm, multiplication turns into addition:
+1. **Preventing numerical underflow:** Probabilities are numbers between 0 and 1. When calculating the probability of a 50-word sentence, a language model multiplies 50 probabilities together: $0.02 \times 0.001 \times 0.05 \times \cdots$. Computers store floating-point numbers with finite precision. Multiplying dozens of small decimals together quickly underflows to exact zero. By taking the logarithm, multiplication turns into addition:
 
-```text
-ln(a * b) = ln(a) + ln(b)
-```
+$$
+\ln(a \cdot b) = \ln(a) + \ln(b)
+$$
 
-Instead of multiplying tiny decimals, the computer adds negative numbers: `ln(0.02) + ln(0.001) + ... = -3.91 + -6.90 + ... = -10.81`. Adding negative numbers never underflows.
+*In words: the log of a product is the sum of the logs, so a long chain of multiplications becomes a long chain of additions.*
 
-2. **Measuring surprise:** If an event has probability 1.0 (certain to happen), `-ln(1.0) = 0` (zero surprise, zero penalty). If an event has probability 0.001 (very unlikely), `-ln(0.001) ≈ 6.91` (large penalty). This is why the standard loss function for training classifiers and language models is **cross-entropy loss**, which is simply the negative log probability of the true answer.
+Instead of multiplying tiny decimals, the computer adds negative numbers: $\ln(0.02) + \ln(0.001) + \cdots = -3.91 + (-6.91) + \cdots = -10.82$. Adding negative numbers never underflows.
+
+2. **Measuring surprise:** If an event has probability 1.0 (certain to happen), $-\ln(1.0) = 0$ (zero surprise, zero penalty). If an event has probability 0.001 (very unlikely), $-\ln(0.001) \approx 6.91$ (large penalty). This is why the standard loss function for training classifiers and language models is **cross-entropy loss**, which is simply the negative log probability of the true answer.
 
 ### Summation notation and vectors
 
-Machine learning models routinely sum thousands of terms. Mathematicians abbreviate long sums using the capital Greek letter sigma: `Σ`.
+Machine learning models routinely sum thousands of terms. Mathematicians abbreviate long sums using the capital Greek letter sigma: $\Sigma$.
 
 The notation:
 
-```text
-sum_{i=1}^{n} x_i = x_1 + x_2 + ... + x_n
-```
+$$
+\sum_{i=1}^{n} x_i = x_1 + x_2 + \cdots + x_n
+$$
 
-reads: "Sum the values of `x_i` as the index `i` runs from 1 up to `n`."
+reads: "Sum the values of $x_i$ as the index $i$ runs from 1 up to $n$."
 
 In Python code, this is a loop or the built-in `sum()` function:
 
@@ -181,11 +185,13 @@ print(f"Sum: {total}")  # 17.0
 
 When you see summation combined with index multiplication:
 
-```text
-sum_{i=1}^{n} (a_i * b_i) = a_1*b_1 + a_2*b_2 + ... + a_n*b_n
-```
+$$
+\sum_{i=1}^{n} a_i b_i = a_1 b_1 + a_2 b_2 + \cdots + a_n b_n
+$$
 
-this is the **dot product** of two vectors `a` and `b`. In Python:
+*In words: multiply the two lists position by position, then add up all the products.*
+
+this is the **dot product** of two vectors $\mathbf{a}$ and $\mathbf{b}$. In Python:
 
 ```python
 a = [1.0, 2.0, 3.0]
@@ -195,18 +201,18 @@ dot_product = sum(ai * bi for ai, bi in zip(a, b))
 print(f"Dot product: {dot_product}")  # 1*4 + 2*5 + 3*6 = 32.0
 ```
 
-When you encounter formulas in research papers or library documentation, do not let sigma notation intimidate you. Mentally replace `Σ` with `for item in items:` or `sum(...)`.
+When you encounter formulas in research papers or library documentation, do not let sigma notation intimidate you. Mentally replace $\Sigma$ with `for item in items:` or `sum(...)`.
 
 ### The self-assessment checklist
 
 Before diving into the implementation of neural networks, verify that you can comfortably answer the following checklist. If any item feels foreign, spend time with the linked lessons and assignments before continuing.
 
-1. **Function intuition:** Can you explain what `f(x) = 3x - 4` does to an input `x = 5`? (Multiplies by 3 to get 15, then subtracts 4 to get 11.)
+1. **Function intuition:** Can you explain what $f(x) = 3x - 4$ does to an input $x = 5$? (Multiplies by 3 to get 15, then subtracts 4 to get 11.)
 2. **Slope intuition:** Can you visualize why a horizontal line has a slope of 0, while a steep upward hill has a large positive slope?
-3. **Logarithm rules:** Do you understand why `ln(A * B) = ln(A) + ln(B)`? Can you explain why computers prefer adding logarithms over multiplying tiny probabilities?
-4. **Exponential properties:** Do you know why `e^x` is never negative, regardless of what real number `x` you pass to it?
-5. **Sigma notation:** Can you translate a formula containing `sum_{i=1}^n` into a Python list comprehension or loop?
-6. **Vector arithmetic:** Can you compute the dot product of `[1, 2]` and `[3, 4]` by hand? (`1*3 + 2*4 = 11`.)
+3. **Logarithm rules:** Do you understand why $\ln(A \cdot B) = \ln(A) + \ln(B)$? Can you explain why computers prefer adding logarithms over multiplying tiny probabilities?
+4. **Exponential properties:** Do you know why $e^x$ is never negative, regardless of what real number $x$ you pass to it?
+5. **Sigma notation:** Can you translate a formula containing $\sum_{i=1}^{n}$ into a Python list comprehension or loop?
+6. **Vector arithmetic:** Can you compute the dot product of $[1, 2]$ and $[3, 4]$ by hand? ($1 \cdot 3 + 2 \cdot 4 = 11$.)
 
 If you checked all six boxes, you have all the mathematics required to understand how neural networks compute predictions and train via backpropagation.
 
@@ -217,12 +223,12 @@ If you checked all six boxes, you have all the mathematics required to understan
 1. Work through the core functions and graphs material on [Khan Academy Algebra 1](https://www.khanacademy.org/math/algebra).
    - Review the units on "Functions" and "Linear equations & graphs". Focus on evaluating functions and understanding how slope is computed from two points.
 1. Review logarithms and exponentials on [Khan Academy Precalculus](https://www.khanacademy.org/math/precalculus).
-   - Work through the "Exponential and logarithmic functions" unit. Practice converting between exponential form (`e^x = y`) and logarithmic form (`ln(y) = x`), and review the logarithm addition rule.
+   - Work through the "Exponential and logarithmic functions" unit. Practice converting between exponential form ($e^x = y$) and logarithmic form ($\ln(y) = x$), and review the logarithm addition rule.
 1. Watch the introductory chapters of [3Blue1Brown's Essence of Calculus](https://www.3blue1brown.com/topics/calculus).
    - Watch chapter 1 ("The essence of calculus") and chapter 2 ("The paradox of the derivative"). Focus on building a geometric picture of what a derivative means on a curved graph rather than memorizing differentiation shortcuts.
 1. Write a small Python script named `math_check.py` that demonstrates these ideas with standard library Python:
-   - Implement a function `estimate_derivative(f, x, h=1e-5)` that computes `(f(x+h) - f(x))/h`.
-   - Test it on `f(x) = 3x^2 + 2x` at `x = 2.0`. The exact analytical derivative is `6x + 2 = 14.0`. Check that your numerical estimate matches within 0.001.
+   - Implement a function `estimate_derivative(f, x, h=1e-5)` that computes $\dfrac{f(x+h) - f(x)}{h}$.
+   - Test it on $f(x) = 3x^2 + 2x$ at $x = 2.0$. The exact analytical derivative is $6x + 2 = 14.0$. Check that your numerical estimate matches within 0.001.
    - Implement a function that takes a list of probabilities (such as `[0.1, 0.05, 0.01]`) and computes their total joint probability in two ways: by direct multiplication, and by summing their natural logarithms and taking `math.exp()`. Verify that both methods produce identical results.
 
 </div>

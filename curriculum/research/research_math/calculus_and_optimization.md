@@ -22,30 +22,32 @@ This section contains a general overview of topics that you will learn in this l
 
 When a function takes multiple inputs, we measure its rates of change using partial derivatives.
 
-Suppose a scalar function `f: R^n -> R` takes a vector of `n` parameters `x = [x1, x2, ..., xn]`. The **gradient** `∇f(x)` is the vector containing all `n` first-order partial derivatives:
+Suppose a scalar function $f: \mathbb{R}^n \to \mathbb{R}$ takes a vector of $n$ parameters $x = [x_1, x_2, \ldots, x_n]$. The **gradient** $\nabla f(x)$ is the vector containing all $n$ first-order partial derivatives:
 
-```text
-∇f(x) = [ ∂f/∂x1,  ∂f/∂x2,  ...,  ∂f/∂xn ]^T
-```
+$$
+\nabla f(x) = \begin{bmatrix} \dfrac{\partial f}{\partial x_1} & \dfrac{\partial f}{\partial x_2} & \cdots & \dfrac{\partial f}{\partial x_n} \end{bmatrix}^T
+$$
 
-Geometrically, the gradient vector points in the direction of **steepest ascent** (maximum rate of increase). Stepping in the opposite direction, `-∇f(x)`, moves in the direction of steepest descent.
+Geometrically, the gradient vector points in the direction of **steepest ascent** (maximum rate of increase). Stepping in the opposite direction, $-\nabla f(x)$, moves in the direction of steepest descent.
 
-When a function outputs a vector rather than a single number—such as a neural network layer mapping `n` inputs to `m` outputs, `f: R^n -> R^m`—its first derivatives form an `m x n` matrix called the **Jacobian** `J`:
+When a function outputs a vector rather than a single number—such as a neural network layer mapping $n$ inputs to $m$ outputs, $f: \mathbb{R}^n \to \mathbb{R}^m$—its first derivatives form an $m \times n$ matrix called the **Jacobian** $J$:
 
-```text
-J_{i, j} = ∂f_i / ∂x_j
-```
+$$
+J_{ij} = \frac{\partial f_i}{\partial x_j}
+$$
 
-The Jacobian represents the best linear approximation of the vector-valued function near a point `x`.
+The Jacobian represents the best linear approximation of the vector-valued function near a point $x$.
 
-To measure how the slope itself is changing, we compute second-order partial derivatives. For a scalar function `f: R^n -> R`, these form an `n x n` symmetric matrix called the **Hessian** `H`:
+To measure how the slope itself is changing, we compute second-order partial derivatives. For a scalar function $f: \mathbb{R}^n \to \mathbb{R}$, these form an $n \times n$ symmetric matrix called the **Hessian** $H$:
 
-```text
-H_{i, j} = ∂^2 f / (∂x_i ∂x_j)
-```
+$$
+H_{ij} = \frac{\partial^2 f}{\partial x_i\, \partial x_j}
+$$
+
+*In words: entry $(i, j)$ of the Hessian says how the slope along $x_i$ changes as you move along $x_j$.*
 
 The Hessian describes the local **curvature** of the function:
-- If all eigenvalues of `H` are strictly positive (the Hessian is **positive definite**), the surface curves upward in every direction, indicating a local minimum.
+- If all eigenvalues of $H$ are strictly positive (the Hessian is **positive definite**), the surface curves upward in every direction, indicating a local minimum.
 - If all eigenvalues are negative (**negative definite**), the surface curves downward in every direction (a local maximum).
 - If some eigenvalues are positive and others are negative (**indefinite**), the point is a **saddle point**—sloping upward along some axes and downward along others. In high-dimensional neural network loss surfaces, most critical points with zero gradient are saddle points rather than local minima.
 
@@ -54,75 +56,87 @@ The Hessian describes the local **curvature** of the function:
 In deep learning papers, deriving gradients element by element using scalar calculus is tedious and error-prone. Modern research uses **matrix calculus**, treating vectors and matrices as atomic units.
 
 The fundamental shape convention in machine learning:
-> The derivative of a scalar loss `L` with respect to a matrix `W` has the exact same shape as `W`.
+> The derivative of a scalar loss $L$ with respect to a matrix $W$ has the exact same shape as $W$.
 
 A few foundational matrix calculus identities appear in nearly every derivation:
 
-1. **Linear form:** For vectors `x` and constant vector `a`:
-```text
-∂(a^T @ x) / ∂x = a
-```
+1. **Linear form:** For vectors $x$ and constant vector $a$:
 
-2. **Quadratic form:** For symmetric matrix `A`:
-```text
-∂(x^T @ A @ x) / ∂x = 2 * A @ x
-```
-(If `A` is not symmetric, the derivative is `(A + A^T) @ x`).
+$$
+\frac{\partial (a^T x)}{\partial x} = a
+$$
 
-3. **Dense linear layer:** Suppose a layer computes `y = W @ x + b`, and a scalar loss `L` depends on `y`. Let `g = ∂L/∂y` be the incoming gradient vector:
-```text
-∂L/∂b = g
-∂L/∂x = W^T @ g
-∂L/∂W = g @ x^T  (outer product of incoming gradient with input)
-```
+2. **Quadratic form:** For symmetric matrix $A$:
+
+$$
+\frac{\partial (x^T A x)}{\partial x} = 2 A x
+$$
+
+(If $A$ is not symmetric, the derivative is $(A + A^T)\,x$).
+
+3. **Dense linear layer:** Suppose a layer computes $y = Wx + b$, and a scalar loss $L$ depends on $y$. Let $g = \partial L / \partial y$ be the incoming gradient vector:
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial b} &= g \\[4pt]
+\frac{\partial L}{\partial x} &= W^T g \\[4pt]
+\frac{\partial L}{\partial W} &= g\, x^T && (\text{outer product of incoming gradient with input})
+\end{aligned}
+$$
+
+*In words: the bias gets the incoming gradient as is, the input gets it sent back through $W^T$, and the weights get the incoming gradient times the input.*
 
 Notice how dimensional shapes enforce the algebra:
-- If `x` is `(d_in, 1)` and `y` is `(d_out, 1)`, then `W` is `(d_out, d_in)`.
-- The incoming gradient `g = ∂L/∂y` is `(d_out, 1)`.
-- To get a gradient for `W` with shape `(d_out, d_in)`, we multiply `g` of shape `(d_out, 1)` by `x^T` of shape `(1, d_in)`. The result `g @ x^T` has shape `(d_out, d_in)`.
+- If $x$ is $(d_{\text{in}}, 1)$ and $y$ is $(d_{\text{out}}, 1)$, then $W$ is $(d_{\text{out}}, d_{\text{in}})$.
+- The incoming gradient $g = \partial L / \partial y$ is $(d_{\text{out}}, 1)$.
+- To get a gradient for $W$ with shape $(d_{\text{out}}, d_{\text{in}})$, we multiply $g$ of shape $(d_{\text{out}}, 1)$ by $x^T$ of shape $(1, d_{\text{in}})$. The result $g\,x^T$ has shape $(d_{\text{out}}, d_{\text{in}})$.
 
 Dimensional consistency is your strongest sanity check when verifying mathematical derivations.
 
 ### Taylor expansions and learning rate stability
 
-Near any point `x0`, any smooth function can be approximated by its **Taylor series expansion**:
+Near any point $x_0$, any smooth function can be approximated by its **Taylor series expansion**:
 
-```text
-f(x0 + Δx) ≈ f(x0) + ∇f(x0)^T @ Δx + (1/2) * Δx^T @ H @ Δx
-```
+$$
+f(x_0 + \Delta x) \approx f(x_0) + \nabla f(x_0)^T \Delta x + \frac{1}{2}\, \Delta x^T H\, \Delta x
+$$
 
-- The first-order term `∇f(x0)^T @ Δx` is the linear tangent plane.
-- The second-order term `(1/2) * Δx^T @ H @ Δx` accounts for local curvature.
+- The first-order term $\nabla f(x_0)^T \Delta x$ is the linear tangent plane.
+- The second-order term $\frac{1}{2}\, \Delta x^T H\, \Delta x$ accounts for local curvature.
 
-In standard gradient descent, we take a step `Δx = -η * ∇f(x0)`, where `η` is the learning rate. Substituting this into the Taylor expansion gives:
+In standard gradient descent, we take a step $\Delta x = -\eta\, \nabla f(x_0)$, where $\eta$ is the learning rate. Substituting this into the Taylor expansion gives:
 
-```text
-f(x0 - η * g) ≈ f(x0) - η * ||g||^2 + (1/2) * η^2 * (g^T @ H @ g)
-```
+$$
+f(x_0 - \eta g) \approx f(x_0) - \eta \lVert g \rVert^2 + \frac{1}{2}\, \eta^2\, g^T H g
+$$
 
 Notice the battle between the first-order and second-order terms:
-- The first-order term `-η * ||g||^2` always reduces the loss.
-- But if the learning rate `η` is chosen too large, the quadratic term `(1/2) * η^2 * (g^T @ H @ g)` grows with `η^2` and dominates, causing the loss to explode!
+- The first-order term $-\eta \lVert g \rVert^2$ always reduces the loss.
+- But if the learning rate $\eta$ is chosen too large, the quadratic term $\frac{1}{2}\, \eta^2\, g^T H g$ grows with $\eta^2$ and dominates, causing the loss to explode!
 
-Let `λ_max` be the largest eigenvalue of the Hessian matrix `H`. The maximum mathematically stable learning rate for gradient descent is:
+Let $\lambda_{\max}$ be the largest eigenvalue of the Hessian matrix $H$. The maximum mathematically stable learning rate for gradient descent is:
 
-```text
-η < 2 / λ_max
-```
+$$
+\eta < \frac{2}{\lambda_{\max}}
+$$
 
-If `η > 2 / λ_max`, gradient descent overshoots the valley floor and oscillates toward infinity. This is why loss spikes occur during pre-training: when a batch causes the local curvature `λ_max` to spike, a previously stable learning rate suddenly exceeds the stability threshold.
+*In words: the sharper the steepest direction of the loss, the smaller the step you can safely take.*
+
+If $\eta > 2 / \lambda_{\max}$, gradient descent overshoots the valley floor and oscillates toward infinity. This is why loss spikes occur during pre-training: when a batch causes the local curvature $\lambda_{\max}$ to spike, a previously stable learning rate suddenly exceeds the stability threshold.
 
 ### Convexity versus non-convex loss surfaces
 
-A set `C` is **convex** if the line segment connecting any two points in `C` lies entirely within `C`.
+A set $C$ is **convex** if the line segment connecting any two points in $C$ lies entirely within $C$.
 
-A function `f` is a **convex function** if its epigraph (the region above the graph) is a convex set:
+A function $f$ is a **convex function** if its epigraph (the region above the graph) is a convex set:
 
-```text
-f(t * x + (1 - t) * y) <= t * f(x) + (1 - t) * f(y)   for all t in [0, 1]
-```
+$$
+f\bigl(t x + (1 - t)\, y\bigr) \le t\, f(x) + (1 - t)\, f(y) \qquad \text{for all } t \in [0, 1]
+$$
 
-For twice-differentiable functions, `f` is convex if and only if its Hessian matrix `H` is **positive semi-definite** (`x^T @ H @ x >= 0` for all `x`) everywhere.
+*In words: the chord between any two points on the graph never dips below the graph.*
+
+For twice-differentiable functions, $f$ is convex if and only if its Hessian matrix $H$ is **positive semi-definite** ($x^T H x \ge 0$ for all $x$) everywhere.
 
 Convex optimization is the bedrock of classical machine learning (linear regression, logistic regression, support vector machines) because:
 - **Every local minimum is a global minimum.**
@@ -138,66 +152,77 @@ The geometry of neural network loss surfaces is notoriously ill-conditioned: rav
 ![Optimization landscapes: SGD vs Momentum vs Adam navigating a loss valley](assets/images/gradient_descent_optimizers.svg)
 
 1. **Standard Stochastic Gradient Descent (SGD):**
-```text
-θ_{t+1} = θ_t - η * g_t
-```
+
+$$
+\theta_{t+1} = \theta_t - \eta\, g_t
+$$
+
 In an elongated valley, the gradient points almost entirely across the steep walls rather than along the gentle base. Standard SGD oscillates wildly back and forth across the valley, making agonizingly slow forward progress.
 
 2. **SGD with Momentum:**
-Momentum introduces a velocity vector `v` that accumulates past gradients with an exponential decay factor `β` (typically `0.9`):
-```text
-v_{t+1} = β * v_t + g_t
-θ_{t+1} = θ_t - η * v_{t+1}
-```
+Momentum introduces a velocity vector $v$ that accumulates past gradients with an exponential decay factor $\beta$ (typically $0.9$):
+
+$$
+\begin{aligned}
+v_{t+1} &= \beta\, v_t + g_t \\
+\theta_{t+1} &= \theta_t - \eta\, v_{t+1}
+\end{aligned}
+$$
+
 Oscillating gradients across the steep walls cancel each other out in the running sum, while persistent gradients along the valley floor reinforce each other. The optimizer builds momentum and accelerates down the ravine.
 
 3. **AdamW (Adaptive Moment Estimation with Decoupled Weight Decay):**
-Adam maintains both a running average of the gradient (**first moment**, momentum `m`) and a running average of the squared gradient (**second moment**, uncentered variance `v`):
-```text
-m_t = β1 * m_{t-1} + (1 - β1) * g_t          (typically β1 = 0.9)
-v_t = β2 * v_{t-1} + (1 - β2) * (g_t)^2       (typically β2 = 0.999)
+Adam maintains both a running average of the gradient (**first moment**, momentum $m$) and a running average of the squared gradient (**second moment**, uncentered variance $v$):
 
-m_hat = m_t / (1 - β1^t)                      (bias correction)
-v_hat = v_t / (1 - β2^t)                      (bias correction)
+$$
+\begin{aligned}
+m_t &= \beta_1 m_{t-1} + (1 - \beta_1)\, g_t && (\text{typically } \beta_1 = 0.9) \\
+v_t &= \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2 && (\text{typically } \beta_2 = 0.999) \\[6pt]
+\hat{m} &= \frac{m_t}{1 - \beta_1^t} && (\text{bias correction}) \\[4pt]
+\hat{v} &= \frac{v_t}{1 - \beta_2^t} && (\text{bias correction}) \\[6pt]
+\theta_{t+1} &= \theta_t - \eta\, \frac{\hat{m}}{\sqrt{\hat{v}} + \varepsilon} - \eta\, \lambda\, \theta_t
+\end{aligned}
+$$
 
-θ_{t+1} = θ_t - η * (m_hat / (sqrt(v_hat) + ε)) - η * λ * θ_t
-```
-
-Dividing by `sqrt(v_hat)` automatically rescales the update: parameters with large, erratic gradients receive smaller step sizes, while parameters with infrequent or small gradients receive larger step sizes. **AdamW** decouples the weight decay regularizer `λ * θ_t` from the adaptive gradient updates, which is why it serves as the universal default optimizer for training transformers.
+Dividing by $\sqrt{\hat{v}}$ automatically rescales the update: parameters with large, erratic gradients receive smaller step sizes, while parameters with infrequent or small gradients receive larger step sizes. **AdamW** decouples the weight decay regularizer $\lambda\, \theta_t$ from the adaptive gradient updates, which is why it serves as the universal default optimizer for training transformers.
 
 ### Constrained optimization and Lagrange multipliers
 
 Often, optimization problems require minimizing an objective subject to explicit constraints:
 
-```text
-minimize f(x)    subject to g(x) = 0
-```
+$$
+\text{minimize } f(x) \qquad \text{subject to } g(x) = 0
+$$
 
-At the constrained optimum, the contour line of the objective `f` must be tangent to the constraint boundary `g(x) = 0`. That means their gradient vectors must point in the exact same (or opposite) direction:
+At the constrained optimum, the contour line of the objective $f$ must be tangent to the constraint boundary $g(x) = 0$. That means their gradient vectors must point in the exact same (or opposite) direction:
 
-```text
-∇f(x) = -λ * ∇g(x)
-```
+$$
+\nabla f(x) = -\lambda\, \nabla g(x)
+$$
 
-The scalar `λ` is called the **Lagrange multiplier**. We combine the objective and constraint into a single function called the **Lagrangian**:
+The scalar $\lambda$ is called the **Lagrange multiplier**. We combine the objective and constraint into a single function called the **Lagrangian**:
 
-```text
-L(x, λ) = f(x) + λ * g(x)
-```
+$$
+\mathcal{L}(x, \lambda) = f(x) + \lambda\, g(x)
+$$
 
-Finding the constrained minimum is converted into finding a stationary point where all partial derivatives of `L` are zero: `∂L/∂x = 0` and `∂L/∂λ = 0`.
+*In words: fold the constraint into the objective with a price $\lambda$ on violating it, then look for a point where nothing can be improved.*
+
+Finding the constrained minimum is converted into finding a stationary point where all partial derivatives of $\mathcal{L}$ are zero: $\partial \mathcal{L} / \partial x = 0$ and $\partial \mathcal{L} / \partial \lambda = 0$.
 
 Where does this appear in modern AI?
 - **Support Vector Machines:** Maximizing margin subject to classification constraints.
 - **Reinforcement Learning from Human Feedback (RLHF):** In [RL for Language Models](#/paths/research), the objective maximizes expected reward while constraining the policy from drifting too far from the initial model:
-```text
-maximize E[R(x, y)]   subject to   D_KL(π(y|x) || π_ref(y|x)) <= ε
-```
+
+$$
+\text{maximize } \mathbb{E}[R(x, y)] \qquad \text{subject to} \qquad D_{\mathrm{KL}}\bigl(\pi(y \mid x) \parallel \pi_{\text{ref}}(y \mid x)\bigr) \le \varepsilon
+$$
+
 Formulating this with Lagrange multipliers converts the hard constraint into the familiar penalized KL-divergence objective used in InstructGPT and DPO.
 
 ### Python comparison: SGD vs. Momentum vs. Adam
 
-The script below demonstrates the performance of SGD, Momentum, and Adam on an ill-conditioned quadratic function `f(x1, x2) = 0.1*x1^2 + 2.0*x2^2` (20x steeper along `x2` than `x1`):
+The script below demonstrates the performance of SGD, Momentum, and Adam on an ill-conditioned quadratic function $f(x_1, x_2) = 0.1\, x_1^2 + 2.0\, x_2^2$ ($20\times$ steeper along $x_2$ than $x_1$):
 
 ```python
 # optimizer_comparison.py: Comparing SGD, Momentum, and Adam on an ill-conditioned surface
@@ -264,7 +289,7 @@ print(f"Final loss (Adam):     {loss_func(traj_adam[-1]):.5f}")
 1. Explore the interactive visual demonstrations on [Distill: Why Momentum Really Works](https://distill.pub/2017/momentum/).
    - Interact with the sliders to observe how momentum damps oscillations and accelerates through conditioning bottlenecks.
 1. Read [The Adam Paper (Kingma & Ba, 2014)](https://arxiv.org/abs/1412.6980).
-   - Read Section 2 (Algorithm) and note how the bias correction terms `1 - beta^t` prevent step sizes from exploding near step `t = 1`.
+   - Read Section 2 (Algorithm) and note how the bias correction terms $1 - \beta^t$ prevent step sizes from exploding near step $t = 1$.
 
 </div>
 

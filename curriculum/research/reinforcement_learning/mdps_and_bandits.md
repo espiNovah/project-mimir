@@ -2,7 +2,7 @@
 
 An agent that interacts with an external system—reading a file, running a shell command, observing the output, and selecting the next tool—is engaged in **sequential decision making**.
 
-In supervised learning, models learn from static, pre-labeled pairs: an input `x` has a known target label `y`. In sequential real-world environments, however, no supervisor provides the exact right tool call at step 3. The agent must explore actions, observe intermediate consequences, and learn entirely from a delayed reward signal: Did the program compile? Did the SQL query answer the user's question? Did the transaction succeed?
+In supervised learning, models learn from static, pre-labeled pairs: an input $x$ has a known target label $y$. In sequential real-world environments, however, no supervisor provides the exact right tool call at step 3. The agent must explore actions, observe intermediate consequences, and learn entirely from a delayed reward signal: Did the program compile? Did the SQL query answer the user's question? Did the transaction succeed?
 
 **Reinforcement Learning (RL)** is the mathematical framework for solving sequential decision problems under uncertainty.
 
@@ -22,16 +22,16 @@ This section contains a general overview of topics that you will learn in this l
 
 - The exploration-exploitation dilemma and multi-armed bandits.
 - Action-value estimation: sample averages, epsilon-greedy, optimistic initialization, and Upper Confidence Bounds (UCB).
-- The formal Markov Decision Process (MDP): states, actions, transition dynamics, reward functions, and discount factor gamma.
+- The formal Markov Decision Process (MDP): states, actions, transition dynamics, reward functions, and discount factor $\gamma$.
 - Returns, discounting, episodic versus continuing horizons, and the danger of reward hacking.
-- Policies (deterministic vs stochastic), the state-value function `V(s)`, and the action-value function `Q(s, a)`.
+- Policies (deterministic vs stochastic), the state-value function $V(s)$, and the action-value function $Q(s, a)$.
 - The Bellman Expectation Equations and the Bellman Optimality Equations.
 
 ### The exploration-exploitation trade-off and multi-armed bandits
 
 Before examining full multi-step environments, we examine the problem of trial-and-error learning in its purest form: the **multi-armed bandit**.
 
-Imagine standing in front of a slot machine with `k` distinct levers (arms). Pulling arm `a` yields a numerical reward sampled from a stationary probability distribution with mean `q*(a) = E[R | A = a]`. You do not know the true means. You have 1,000 pulls. How do you maximize your total reward?
+Imagine standing in front of a slot machine with $k$ distinct levers (arms). Pulling arm $a$ yields a numerical reward sampled from a stationary probability distribution with mean $q^*(a) = \mathbb{E}[R \mid A = a]$. You do not know the true means. You have 1,000 pulls. How do you maximize your total reward?
 
 This creates the fundamental **exploration-exploitation dilemma**:
 - **Exploitation:** Pull the arm that currently has the highest estimated reward based on past experience.
@@ -41,27 +41,29 @@ If you only exploit, you can become trapped pulling a mediocre arm forever. If y
 
 #### Balancing strategies:
 
-1. **Epsilon-Greedy (`ε-greedy`):**
-Maintain an empirical average of rewards for each action: `Q(a) = (sum of rewards from a) / (times a was selected)`.
-- With probability `1 - ε`, select the greedy action: `argmax_a Q(a)`.
-- With probability `ε`, select an action uniformly at random.
+1. **Epsilon-Greedy ($\varepsilon$-greedy):**
+Maintain an empirical average of rewards for each action: $Q(a) = \dfrac{\text{sum of rewards from } a}{\text{times } a \text{ was selected}}$.
+- With probability $1 - \varepsilon$, select the greedy action: $\arg\max_a Q(a)$.
+- With probability $\varepsilon$, select an action uniformly at random.
 
 2. **Optimistic Initial Values:**
-Initialize all action-value estimates to an unrealistically high number (e.g. `Q_0(a) = +5.0` when actual rewards are in `[0, 1]`). Whichever arm is pulled initially produces a disappointing reward, causing its estimate to drop and driving the agent to systematically explore every other arm during early steps.
+Initialize all action-value estimates to an unrealistically high number (e.g. $Q_0(a) = +5.0$ when actual rewards are in $[0, 1]$). Whichever arm is pulled initially produces a disappointing reward, causing its estimate to drop and driving the agent to systematically explore every other arm during early steps.
 
 3. **Upper Confidence Bound (UCB):**
 Rather than exploring completely at random, UCB acts greedily with respect to an **uncertainty bound**:
 
-```text
-A_t = argmax_a [ Q_t(a) + c * sqrt(ln(t) / N_t(a)) ]
-```
+$$
+A_t = \arg\max_a \left[ Q_t(a) + c \sqrt{\frac{\ln t}{N_t(a)}} \right]
+$$
 
-- `Q_t(a)` is the current estimated value of arm `a`.
-- `N_t(a)` is the number of times arm `a` has been pulled so far.
-- `t` is the total number of steps elapsed across all arms.
-- `c` is an exploration parameter.
+*In words: pick the arm whose estimated value plus an uncertainty bonus is highest, where the bonus is big for arms you have rarely tried.*
 
-If an arm has rarely been pulled, `N_t(a)` is small, so the square root term is large. As an arm is pulled more frequently, uncertainty shrinks. UCB dynamically focuses exploration on actions that have high potential payoff or high statistical uncertainty.
+- $Q_t(a)$ is the current estimated value of arm $a$.
+- $N_t(a)$ is the number of times arm $a$ has been pulled so far.
+- $t$ is the total number of steps elapsed across all arms.
+- $c$ is an exploration parameter.
+
+If an arm has rarely been pulled, $N_t(a)$ is small, so the square root term is large. As an arm is pulled more frequently, uncertainty shrinks. UCB dynamically focuses exploration on actions that have high potential payoff or high statistical uncertainty.
 
 ### Markov Decision Processes (MDPs)
 
@@ -71,41 +73,48 @@ In a **Markov Decision Process (MDP)**, actions have lasting consequences: an ac
 
 ![Markov Decision Process: The Agent-Environment Loop & Bellman Backup](assets/images/mdp_agent_environment.svg)
 
-Formally, a finite MDP is defined as a 5-tuple `(S, A, P, R, γ)`:
+Formally, a finite MDP is defined as a 5-tuple $(\mathcal{S}, \mathcal{A}, P, R, \gamma)$:
 
-1. **State space `S`:** The set of all valid environment states.
-2. **Action space `A`:** The set of all available actions.
-3. **Transition probability function `P`:** The environment dynamics:
-```text
-P(s' | s, a) = P(S_{t+1} = s' | S_t = s, A_t = a)
-```
-4. **Reward function `R`:** The expected immediate scalar reward:
-```text
-R(s, a) = E[R_{t+1} | S_t = s, A_t = a]
-```
-5. **Discount factor `γ` (gamma):** A real number in `[0, 1)`.
+1. **State space $\mathcal{S}$:** The set of all valid environment states.
+2. **Action space $\mathcal{A}$:** The set of all available actions.
+3. **Transition probability function $P$:** The environment dynamics:
+$$
+P(s' \mid s, a) = P(S_{t+1} = s' \mid S_t = s, A_t = a)
+$$
+4. **Reward function $R$:** The expected immediate scalar reward:
+$$
+R(s, a) = \mathbb{E}[R_{t+1} \mid S_t = s, A_t = a]
+$$
+5. **Discount factor $\gamma$ (gamma):** A real number in $[0, 1)$.
 
 #### The Markov Property
 An environment satisfies the **Markov Property** if the future depends only on the current state and action, and is conditionally independent of all past history:
 
-```text
-P(S_{t+1} = s', R_{t+1} = r | S_t, A_t, S_{t-1}, A_{t-1}, ..., S_0, A_0) = P(S_{t+1} = s', R_{t+1} = r | S_t, A_t)
-```
+$$
+\begin{aligned}
+&P(S_{t+1} = s', R_{t+1} = r \mid S_t, A_t, S_{t-1}, A_{t-1}, \ldots, S_0, A_0) \\
+&\quad = P(S_{t+1} = s', R_{t+1} = r \mid S_t, A_t)
+\end{aligned}
+$$
 
-The current state `S_t` must summarize all past information necessary to predict the future. In language model agents, the "state" is the full context window (system prompt, conversation turns, and tool outputs).
+*In words: once you know the current state and action, the rest of the history adds nothing to your prediction of what comes next.*
+
+The current state $S_t$ must summarize all past information necessary to predict the future. In language model agents, the "state" is the full context window (system prompt, conversation turns, and tool outputs).
 
 ### Returns, discounting, and reward design
 
-The agent's objective is to maximize the expected **cumulative return** `G_t`:
+The agent's objective is to maximize the expected **cumulative return** $G_t$:
 
-```text
-G_t = R_{t+1} + γ * R_{t+2} + γ^2 * R_{t+3} + ... = sum_{k=0}^{inf} γ^k * R_{t+k+1}
-```
+$$
+G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}
+$$
 
-The discount factor `γ` serves three crucial purposes:
-- **Mathematical convergence:** For continuing tasks (infinite horizon), `γ < 1` guarantees that the sum of rewards remains finite as long as immediate rewards are bounded.
+*In words: the return is every future reward added up, with each one shrunk by a factor of $\gamma$ for every step you have to wait for it.*
+
+The discount factor $\gamma$ serves three crucial purposes:
+- **Mathematical convergence:** For continuing tasks (infinite horizon), $\gamma < 1$ guarantees that the sum of rewards remains finite as long as immediate rewards are bounded.
 - **Uncertainty preference:** Rewards received sooner are more certain than rewards far in the future.
-- **Short-term vs long-term horizon:** When `γ = 0`, the agent is completely myopic, caring only about the immediate reward `R_{t+1}`. As `γ -> 1`, the agent becomes far-sighted, willing to sacrifice immediate points to achieve large delayed payoffs.
+- **Short-term vs long-term horizon:** When $\gamma = 0$, the agent is completely myopic, caring only about the immediate reward $R_{t+1}$. As $\gamma \to 1$, the agent becomes far-sighted, willing to sacrifice immediate points to achieve large delayed payoffs.
 
 #### The danger of reward hacking
 In supervised learning, loss functions are fixed. In reinforcement learning, the designer defines the reward function.
@@ -114,27 +123,29 @@ If you incentivize a web-browsing agent with a reward for "visiting unique pages
 
 ### Policies and value functions
 
-A **policy** `π` defines the agent's behavior:
+A **policy** $\pi$ defines the agent's behavior:
 
-- **Deterministic policy:** `a = π(s)` maps a state directly to a single action.
-- **Stochastic policy:** `π(a | s) = P(A_t = a | S_t = s)` assigns a probability distribution over actions for each state. (Language models are stochastic policies over next-token actions).
+- **Deterministic policy:** $a = \pi(s)$ maps a state directly to a single action.
+- **Stochastic policy:** $\pi(a \mid s) = P(A_t = a \mid S_t = s)$ assigns a probability distribution over actions for each state. (Language models are stochastic policies over next-token actions).
 
-To evaluate how good a state or action is under a policy `π`, we define **value functions**:
+To evaluate how good a state or action is under a policy $\pi$, we define **value functions**:
 
-1. **State-Value Function `V^π(s)`:** The expected return starting from state `s` and following policy `π` thereafter:
-```text
-V^π(s) = E_π [ G_t | S_t = s ]
-```
+1. **State-Value Function $V^\pi(s)$:** The expected return starting from state $s$ and following policy $\pi$ thereafter:
+$$
+V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t = s]
+$$
 
-2. **Action-Value Function `Q^π(s, a)`:** The expected return starting from state `s`, taking arbitrary action `a`, and following policy `π` thereafter:
-```text
-Q^π(s, a) = E_π [ G_t | S_t = s, A_t = a ]
-```
+2. **Action-Value Function $Q^\pi(s, a)$:** The expected return starting from state $s$, taking arbitrary action $a$, and following policy $\pi$ thereafter:
+$$
+Q^\pi(s, a) = \mathbb{E}_\pi[G_t \mid S_t = s, A_t = a]
+$$
 
-Notice the direct relationship between `V` and `Q`:
-```text
-V^π(s) = sum_a π(a | s) * Q^π(s, a)
-```
+Notice the direct relationship between $V$ and $Q$:
+$$
+V^\pi(s) = \sum_a \pi(a \mid s)\, Q^\pi(s, a)
+$$
+
+*In words: the value of a state is the policy-weighted average of the values of the actions you could take there.*
 
 ### The Bellman equations and optimality
 
@@ -142,33 +153,37 @@ The foundational insight of modern dynamic programming and reinforcement learnin
 
 The value of the current state equals the expected immediate reward plus the discounted value of the next state:
 
-```text
-V^π(s) = sum_a π(a | s) * sum_{s', r} P(s', r | s, a) * [ r + γ * V^π(s') ]
-```
+$$
+V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a) \bigl[ r + \gamma V^\pi(s') \bigr]
+$$
 
-Similarly, the Bellman equation for `Q^π(s, a)` is:
+Similarly, the Bellman equation for $Q^\pi(s, a)$ is:
 
-```text
-Q^π(s, a) = sum_{s', r} P(s', r | s, a) * [ r + γ * sum_{a'} π(a' | s') * Q^π(s', a') ]
-```
+$$
+Q^\pi(s, a) = \sum_{s', r} P(s', r \mid s, a) \Bigl[ r + \gamma \sum_{a'} \pi(a' \mid s')\, Q^\pi(s', a') \Bigr]
+$$
 
 #### Bellman Optimality Equations
-An **optimal policy** `π*` achieves the maximum possible expected return from every state: `V*(s) = max_π V^π(s)` for all `s`.
+An **optimal policy** $\pi^*$ achieves the maximum possible expected return from every state: $V^*(s) = \max_\pi V^\pi(s)$ for all $s$.
 
 At optimality, an agent does not average over its policy; it takes the single best action:
 
-```text
-V*(s) = max_a sum_{s', r} P(s', r | s, a) * [ r + γ * V*(s') ]
-Q*(s, a) = sum_{s', r} P(s', r | s, a) * [ r + γ * max_{a'} Q*(s', a') ]
-```
+$$
+\begin{aligned}
+V^*(s) &= \max_a \sum_{s', r} P(s', r \mid s, a) \bigl[ r + \gamma V^*(s') \bigr] \\[4pt]
+Q^*(s, a) &= \sum_{s', r} P(s', r \mid s, a) \Bigl[ r + \gamma \max_{a'} Q^*(s', a') \Bigr]
+\end{aligned}
+$$
 
-Once the optimal action-value function `Q*(s, a)` is known, acting optimally is trivial: in any state `s`, simply select the action that maximizes `Q*(s, a)`:
+*In words: the best value of a state is what you get by taking the best action now and then behaving optimally from wherever you land.*
 
-```text
-π*(s) = argmax_a Q*(s, a)
-```
+Once the optimal action-value function $Q^*(s, a)$ is known, acting optimally is trivial: in any state $s$, simply select the action that maximizes $Q^*(s, a)$:
 
-The challenge of reinforcement learning is that the transition probabilities `P(s' | s, a)` and reward function `R(s, a)` are usually unknown. In the next lesson, you will learn how **Value-Based Methods** (such as Q-Learning and SARSA) learn `Q*` directly from trial-and-error experience.
+$$
+\pi^*(s) = \arg\max_a Q^*(s, a)
+$$
+
+The challenge of reinforcement learning is that the transition probabilities $P(s' \mid s, a)$ and reward function $R(s, a)$ are usually unknown. In the next lesson, you will learn how **Value-Based Methods** (such as Q-Learning and SARSA) learn $Q^*$ directly from trial-and-error experience.
 
 ### Python implementation: The 10-Armed Bandit
 
@@ -253,7 +268,7 @@ if __name__ == "__main__":
    - Lecture 1: Introduction to RL.
    - Lecture 2: Markov Decision Processes (review slides on [David Silver's teaching page](https://www.davidsilver.uk/teaching/)).
 1. Read the [MDP chapter of the Berkeley CS188 textbook](https://inst.eecs.berkeley.edu/~cs188/textbook/mdp/).
-   - Inspect the Gridworld worked examples to build intuition for how discount factor `gamma` influences path choices around hazardous states.
+   - Inspect the Gridworld worked examples to build intuition for how the discount factor $\gamma$ influences path choices around hazardous states.
 1. Read [Spinning Up in Deep RL: Key Concepts](https://spinningup.openai.com/en/latest/spinningup/rl_intro.html) from OpenAI.
    - Note the distinction between model-free and model-based RL, and how policies are parameterized with neural networks.
 1. Read [The Multi-Armed Bandit Problem and Its Solutions](https://lilianweng.github.io/posts/2018-01-23-multi-armed-bandit/) by Lilian Weng for derivations of UCB and Thompson sampling.

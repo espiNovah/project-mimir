@@ -17,21 +17,23 @@ When multiple autonomous agents interact, an agent cannot simply choose an actio
 ### Normal-form games and strategic dominance
 
 A finite **normal-form game** (or strategic-form game) is defined by three components:
-1. A finite set of **players** `N = {1, 2, ..., n}`.
-2. For each player `i ∈ N`, a non-empty finite set of pure **actions/strategies** `S_i`. The set of all strategy profiles is the Cartesian product `S = S_1 × S_2 × ... × S_n`.
-3. For each player `i ∈ N`, a **payoff function** `u_i: S → R` assigning a real-valued utility to each strategy profile `s = (s_1, s_2, ..., s_n)`.
+1. A finite set of **players** $N = \{1, 2, \ldots, n\}$.
+2. For each player $i \in N$, a non-empty finite set of pure **actions/strategies** $S_i$. The set of all strategy profiles is the Cartesian product $S = S_1 \times S_2 \times \cdots \times S_n$.
+3. For each player $i \in N$, a **payoff function** $u_i : S \to \mathbb{R}$ assigning a real-valued utility to each strategy profile $s = (s_1, s_2, \ldots, s_n)$.
 
-We often write `s = (s_i, s_{-i})`, where `s_i` is player `i`'s chosen strategy and `s_{-i}` represents the vector of strategies chosen by all other players.
+We often write $s = (s_i, s_{-i})$, where $s_i$ is player $i$'s chosen strategy and $s_{-i}$ represents the vector of strategies chosen by all other players.
 
 #### Strict and weak dominance
 
 Rationality implies that players seek to maximize their expected payoff:
 
-- A strategy `s_i ∈ S_i` is **strictly dominated** by `s_i'` if for all possible strategies of the opponents `s_{-i} ∈ S_{-i}`:
-  ```text
+- A strategy $s_i \in S_i$ is **strictly dominated** by $s_i'$ if for all possible strategies of the opponents $s_{-i} \in S_{-i}$:
+
+  $$
   u_i(s_i', s_{-i}) > u_i(s_i, s_{-i})
-  ```
-- A strategy `s_i ∈ S_i` is **weakly dominated** by `s_i'` if `u_i(s_i', s_{-i}) >= u_i(s_i, s_{-i})` for all `s_{-i}`, with strict inequality for at least one `s_{-i}`.
+  $$
+
+- A strategy $s_i \in S_i$ is **weakly dominated** by $s_i'$ if $u_i(s_i', s_{-i}) \ge u_i(s_i, s_{-i})$ for all $s_{-i}$, with strict inequality for at least one $s_{-i}$.
 
 **Iterated Elimination of Strictly Dominated Strategies (IESDS):** A rational player will never play a strictly dominated strategy. If all players know that all players are rational (common knowledge of rationality), we can iteratively eliminate dominated strategies. If this process shrinks the game down to a unique profile, the game is **strictly dominance-solvable**.
 
@@ -41,17 +43,19 @@ While dominance elimination is powerful, most games cannot be solved by dominanc
 
 #### Best response and pure strategy Nash equilibrium
 
-Player `i`'s **best response** to opponent strategies `s_{-i}` is the set of actions that maximize `u_i`:
+Player $i$'s **best response** to opponent strategies $s_{-i}$ is the set of actions that maximize $u_i$:
 
-```text
-BR_i(s_{-i}) = argmax_{s_i ∈ S_i} u_i(s_i, s_{-i})
-```
+$$
+\operatorname{BR}_i(s_{-i}) = \arg\max_{s_i \in S_i} u_i(s_i, s_{-i})
+$$
 
-A strategy profile `s* = (s_1*, s_2*, ..., s_n*)` is a **Pure Strategy Nash Equilibrium (PSNE)** if every player's strategy is a best response to the strategies of all other players:
+A strategy profile $s^* = (s_1^*, s_2^*, \ldots, s_n^*)$ is a **Pure Strategy Nash Equilibrium (PSNE)** if every player's strategy is a best response to the strategies of all other players:
 
-```text
-u_i(s_i*, s_{-i}*) >= u_i(s_i, s_{-i}*)   for all s_i ∈ S_i  and all i ∈ N
-```
+$$
+u_i(s_i^*, s_{-i}^*) \ge u_i(s_i, s_{-i}^*) \qquad \text{for all } s_i \in S_i \text{ and all } i \in N
+$$
+
+*In words: if everyone else sticks to the profile, no single player can do better by switching to a different strategy.*
 
 In a Nash equilibrium, **no player has a unilateral incentive to deviate**. The system is in strategic balance.
 
@@ -59,15 +63,17 @@ In a Nash equilibrium, **no player has a unilateral incentive to deviate**. The 
 
 In games like Matching Pennies or Rock-Paper-Scissors, no pure strategy equilibrium exists. Players must randomize their choices.
 
-A **mixed strategy** `σ_i ∈ Δ(S_i)` is a probability distribution over player `i`'s pure actions, where `Σ_{a ∈ S_i} σ_i(a) = 1` and `σ_i(a) >= 0`.
+A **mixed strategy** $\sigma_i \in \Delta(S_i)$ is a probability distribution over player $i$'s pure actions, where $\sum_{a \in S_i} \sigma_i(a) = 1$ and $\sigma_i(a) \ge 0$.
 
 **Nash's Existence Theorem (John Nash, 1950):** *Every finite game has at least one Nash equilibrium in mixed strategies.*
 
-In any mixed-strategy equilibrium where player `i` randomizes across multiple actions with non-zero probability:
-```text
-E[u_i(a_1, σ_{-i})] = E[u_i(a_2, σ_{-i})] = ... = E[u_i(σ_i, σ_{-i})]
-```
-This is the **Indifference Principle**: player `j` chooses their randomization probabilities specifically to make player `i` completely indifferent between their candidate pure actions.
+In any mixed-strategy equilibrium where player $i$ randomizes across multiple actions with non-zero probability:
+
+$$
+\mathbb{E}[u_i(a_1, \sigma_{-i})] = \mathbb{E}[u_i(a_2, \sigma_{-i})] = \cdots = \mathbb{E}[u_i(\sigma_i, \sigma_{-i})]
+$$
+
+This is the **Indifference Principle**: player $j$ chooses their randomization probabilities specifically to make player $i$ completely indifferent between their candidate pure actions.
 
 ### Canonical 2x2 normal-form games
 
@@ -75,28 +81,48 @@ Studying 2-player, 2-action games reveals fundamental strategic archetypes:
 
 ![Canonical 2x2 Normal-Form Games and Strategic Equilibria](assets/images/game_theory_canonical_games.svg)
 
+In each payoff matrix below, Player 1 chooses the row, Player 2 chooses the column, and each cell lists the payoffs $(u_1, u_2)$.
+
 #### 1. The Prisoner's Dilemma: individual vs. collective rationality
 
 Two suspects are arrested. Each can independently choose to **Cooperate (C)** with their partner (remain silent) or **Defect (D)** (confess and betray).
-- Payoffs `(u_1, u_2)`: `(C, C) = (3, 3)`, `(D, C) = (5, 0)`, `(C, D) = (0, 5)`, `(D, D) = (1, 1)`.
-- For Player 1: If Player 2 plays C, defecting gives `5 > 3`. If Player 2 plays D, defecting gives `1 > 0`.
+- Payoffs $(u_1, u_2)$:
+
+  | | Player 2: C | Player 2: D |
+  |---|---|---|
+  | **Player 1: C** | $(3, 3)$ | $(0, 5)$ |
+  | **Player 1: D** | $(5, 0)$ | $(1, 1)$ |
+
+- For Player 1: If Player 2 plays C, defecting gives $5 > 3$. If Player 2 plays D, defecting gives $1 > 0$.
 - **Defection is a strictly dominant strategy** for both players.
-- The unique Nash equilibrium is `(D, D)` yielding payoff `(1, 1)`, even though mutual cooperation `(C, C)` yields `(3, 3)`.
+- The unique Nash equilibrium is $(D, D)$ yielding payoff $(1, 1)$, even though mutual cooperation $(C, C)$ yields $(3, 3)$.
 - The equilibrium is **Pareto sub-optimal**: an outcome exists where both players are strictly better off, but self-interested rationality prevents them from reaching it.
 
 #### 2. The Stag Hunt: trust and coordination
 
 Two hunters can choose to hunt a **Stag (S)** (which requires mutual cooperation to succeed) or a **Hare (H)** (which can be caught alone without help).
-- Payoffs: `(S, S) = (4, 4)`, `(S, H) = (0, 3)`, `(H, S) = (3, 0)`, `(H, H) = (3, 3)`.
-- There are **two pure Nash equilibria**: `(S, S)` and `(H, H)`.
-- `(S, S)` is **payoff-dominant**: both hunters receive the maximum possible utility.
-- `(H, H)` is **risk-dominant**: hunting a hare guarantees a payoff of 3 regardless of what the other hunter does. If Player 1 is uncertain whether Player 2 can be trusted, hunting a hare minimizes downside risk.
+- Payoffs:
+
+  | | Player 2: S | Player 2: H |
+  |---|---|---|
+  | **Player 1: S** | $(4, 4)$ | $(0, 3)$ |
+  | **Player 1: H** | $(3, 0)$ | $(3, 3)$ |
+
+- There are **two pure Nash equilibria**: $(S, S)$ and $(H, H)$.
+- $(S, S)$ is **payoff-dominant**: both hunters receive the maximum possible utility.
+- $(H, H)$ is **risk-dominant**: hunting a hare guarantees a payoff of 3 regardless of what the other hunter does. If Player 1 is uncertain whether Player 2 can be trusted, hunting a hare minimizes downside risk.
 
 #### 3. Battle of the Sexes (Bach or Stravinsky)
 
 Two agents want to attend an event together. Player 1 prefers Opera (O); Player 2 prefers Ballet (B). Both prefer attending an event together over attending alone.
-- Payoffs: `(O, O) = (3, 2)`, `(B, B) = (2, 3)`, `(O, B) = (0, 0)`, `(B, O) = (0, 0)`.
-- Two pure equilibria `(O, O)` and `(B, B)` plus one mixed equilibrium. This represents asymmetric coordination with conflicting interests.
+- Payoffs:
+
+  | | Player 2: O | Player 2: B |
+  |---|---|---|
+  | **Player 1: O** | $(3, 2)$ | $(0, 0)$ |
+  | **Player 1: B** | $(0, 0)$ | $(2, 3)$ |
+
+- Two pure equilibria $(O, O)$ and $(B, B)$ plus one mixed equilibrium. This represents asymmetric coordination with conflicting interests.
 
 ### Extensive-form games and backward induction
 
@@ -121,26 +147,32 @@ What happens when an interaction like the Prisoner's Dilemma is played repeatedl
 
 #### Finitely repeated games
 
-If the game is repeated for a known, fixed number of rounds `T` (e.g. 100 rounds), backward induction causes cooperation to unravel:
-- In round `T`, there is no future. Both players defect.
-- Knowing round `T` will feature mutual defection, round `T-1` becomes the effective final round. Both players defect.
+If the game is repeated for a known, fixed number of rounds $T$ (e.g. 100 rounds), backward induction causes cooperation to unravel:
+- In round $T$, there is no future. Both players defect.
+- Knowing round $T$ will feature mutual defection, round $T-1$ becomes the effective final round. Both players defect.
 - By induction, defection unravels all the way back to round 1!
 
 #### Infinitely repeated games and discount factors
 
-When games are repeated indefinitely with continuation probability or discount factor `δ ∈ (0, 1)`, the shadow of the future enables robust cooperation.
+When games are repeated indefinitely with continuation probability or discount factor $\delta \in (0, 1)$, the shadow of the future enables robust cooperation.
 
 A player compares the one-time temptation to cheat against the long-term cost of punishment:
-- Cooperating forever yields discounted return: `3 + 3δ + 3δ^2 + ... = 3 / (1 - δ)`.
-- Cheating yields immediate defect payoff 5, followed by permanent punishment (payoff 1 forever under a **Grim Trigger** strategy): `5 + 1δ + 1δ^2 + ... = 5 + δ / (1 - δ)`.
+- Cooperating forever yields discounted return: $3 + 3\delta + 3\delta^2 + \cdots = \dfrac{3}{1 - \delta}$.
+- Cheating yields immediate defect payoff 5, followed by permanent punishment (payoff 1 forever under a **Grim Trigger** strategy): $5 + 1\delta + 1\delta^2 + \cdots = 5 + \dfrac{\delta}{1 - \delta}$.
 
 Cooperation is stable whenever:
-```text
-3 / (1 - δ) >= 5 + δ / (1 - δ)
-3 >= 5(1 - δ) + δ
-2δ >= 2  ==>  δ >= 0.5
-```
-If agents value future payoffs at `δ >= 0.5`, mutual cooperation is a subgame-perfect Nash equilibrium.
+
+$$
+\begin{aligned}
+\frac{3}{1 - \delta} &\ge 5 + \frac{\delta}{1 - \delta} \\[4pt]
+3 &\ge 5(1 - \delta) + \delta \\[4pt]
+4\delta \ge 2 &\implies \delta \ge 0.5
+\end{aligned}
+$$
+
+*In words: cooperation survives when players care enough about the future that the stream of lost cooperative payoffs outweighs the one-time gain from cheating.*
+
+If agents value future payoffs at $\delta \ge 0.5$, mutual cooperation is a subgame-perfect Nash equilibrium.
 
 #### Axelrod's tournaments: Tit-for-Tat
 
@@ -152,7 +184,7 @@ In Robert Axelrod's famous computer tournaments (1980), programs competed in ite
 
 #### The Folk Theorem
 
-The **Folk Theorem** for repeated games states that any feasible payoff profile that gives each player strictly more than their min-max reservation utility can be sustained as a subgame-perfect equilibrium, provided players are sufficiently patient (`δ` close to 1).
+The **Folk Theorem** for repeated games states that any feasible payoff profile that gives each player strictly more than their min-max reservation utility can be sustained as a subgame-perfect equilibrium, provided players are sufficiently patient ($\delta$ close to 1).
 
 ### Python implementation: finding pure and mixed Nash equilibria
 

@@ -23,25 +23,31 @@ The **forward pass** is the step where a neural network takes an input and compu
 
 A single artificial neuron calculates a weighted sum of its inputs, adds a bias term, and passes the result through an **activation function**:
 
-```text
-z = w1*x1 + w2*x2 + ... + wn*xn + b
-output = activation(z)
-```
+$$
+\begin{aligned}
+z &= w_1 x_1 + w_2 x_2 + \dots + w_n x_n + b \\
+\text{output} &= \text{activation}(z)
+\end{aligned}
+$$
 
 In vector notation, for a whole layer of neurons:
 
-```text
-z = W @ x + b
-a = activation(z)
-```
+$$
+\begin{aligned}
+z &= W x + b \\
+a &= \text{activation}(z)
+\end{aligned}
+$$
 
-Why do we need an activation function? Without one, stacking multiple linear layers `W2 @ (W1 @ x + b1) + b2` simplifies algebraically into a single linear transformation `W_combined @ x + b_combined`. Stacking a hundred linear layers without activation functions has the exact same representational power as a single layer.
+*In words: every neuron in the layer does its weighted sum at once, because row $i$ of the matrix $W$ holds the weights of neuron $i$.*
+
+Why do we need an activation function? Without one, stacking multiple linear layers $W_2 (W_1 x + b_1) + b_2$ simplifies algebraically into a single linear transformation $W_{\text{combined}}\, x + b_{\text{combined}}$. Stacking a hundred linear layers without activation functions has the exact same representational power as a single layer.
 
 Activation functions introduce **non-linearity**, allowing the network to approximate complex, curved decision boundaries:
 
-- **ReLU (Rectified Linear Unit):** `relu(z) = max(0, z)`. It is computationally cheap (zero out negative numbers, pass positive numbers unchanged) and avoids gradient saturation for positive inputs. It is the workhorse of deep learning.
+- **ReLU (Rectified Linear Unit):** $\operatorname{relu}(z) = \max(0, z)$. It is computationally cheap (zero out negative numbers, pass positive numbers unchanged) and avoids gradient saturation for positive inputs. It is the workhorse of deep learning.
 - **GELU (Gaussian Error Linear Unit):** A smooth curve that weights inputs by their probability under a normal distribution. GELU is the standard activation function in modern transformer architectures like GPT and Claude.
-- **Sigmoid:** Squashes inputs into the range `(0, 1)`. Used primarily at the output layer for binary classification.
+- **Sigmoid:** Squashes inputs into the range $(0, 1)$. Used primarily at the output layer for binary classification.
 
 ```python
 import torch
@@ -64,32 +70,37 @@ class SimpleMLP(nn.Module):
 
 ### Derivatives as sensitivity and the chain rule
 
-Once the network produces an output, we compare it against the target label using a **loss function** `L`. The loss is a single scalar number representing total error.
+Once the network produces an output, we compare it against the target label using a **loss function** $L$. The loss is a single scalar number representing total error.
 
-To reduce this error, we need to know how each individual weight `w` affects `L`. That sensitivity is the partial derivative:
+To reduce this error, we need to know how each individual weight $w$ affects $L$. That sensitivity is the partial derivative:
 
-```text
-dL / dw
-```
+$$
+\frac{\partial L}{\partial w}
+$$
 
-- If `dL / dw = +2.5`, increasing `w` by a tiny amount increases the loss. To decrease error, we must nudge `w` downward.
-- If `dL / dw = -4.0`, increasing `w` decreases the loss. To decrease error, we must nudge `w` upward.
-- If `dL / dw = 0.0`, nudging `w` has no immediate effect on the loss.
+- If $\partial L / \partial w = +2.5$, increasing $w$ by a tiny amount increases the loss. To decrease error, we must nudge $w$ downward.
+- If $\partial L / \partial w = -4.0$, increasing $w$ decreases the loss. To decrease error, we must nudge $w$ upward.
+- If $\partial L / \partial w = 0.0$, nudging $w$ has no immediate effect on the loss.
 
-How do we compute `dL / dw` when a weight is buried ten layers deep inside a network? We use the **chain rule** of calculus.
+How do we compute $\partial L / \partial w$ when a weight is buried ten layers deep inside a network? We use the **chain rule** of calculus.
 
-If a variable `y` depends on `u`, and `u` depends on `x`, the rate of change of `y` with respect to `x` is the product of the intermediate rates of change:
+If a variable $y$ depends on $u$, and $u$ depends on $x$, the rate of change of $y$ with respect to $x$ is the product of the intermediate rates of change:
 
-```text
-dy / dx = (dy / du) * (du / dx)
-```
+$$
+\frac{dy}{dx} = \frac{dy}{du} \cdot \frac{du}{dx}
+$$
 
-Consider a tiny calculation: `a = 2`, `b = 3`, `c = a * b = 6`, and `L = c + 4 = 10`.
-- The derivative of `L` with respect to `c` is `dL / dc = 1`.
-- The derivative of `c` with respect to `a` is `dc / da = b = 3`.
-- By the chain rule, `dL / da = (dL / dc) * (dc / da) = 1 * 3 = 3`.
+Consider a tiny calculation: $a = 2$, $b = 3$, $c = a \cdot b = 6$, and $L = c + 4 = 10$.
 
-Nudging `a` upward by 0.01 increases `c` by 0.03, which in turn increases `L` by 0.03. The chain rule cleanly propagates sensitivity backward.
+$$
+\begin{aligned}
+\frac{\partial L}{\partial c} &= 1 && (\text{the derivative of } L \text{ with respect to } c) \\[4pt]
+\frac{\partial c}{\partial a} &= b = 3 && (\text{the derivative of } c \text{ with respect to } a) \\[4pt]
+\frac{\partial L}{\partial a} &= \frac{\partial L}{\partial c} \cdot \frac{\partial c}{\partial a} = 1 \times 3 = 3 && (\text{by the chain rule})
+\end{aligned}
+$$
+
+Nudging $a$ upward by 0.01 increases $c$ by 0.03, which in turn increases $L$ by 0.03. The chain rule cleanly propagates sensitivity backward.
 
 ### Backpropagation through a computation graph
 
@@ -97,7 +108,7 @@ Nudging `a` upward by 0.01 increases `c` by 0.03, which in turn increases `L` by
 
 In the forward pass, data flows from inputs to outputs, evaluating intermediate values and caching them in memory. In the backward pass, gradients flow from the loss backward to the inputs:
 
-1. Start at the end: set `dL / dL = 1.0`.
+1. Start at the end: set $\partial L / \partial L = 1.0$.
 2. For each node in reverse topological order, take the incoming gradient from its output and multiply it by the local derivative of that node's operation.
 3. If a node distributes its value to multiple downstream paths, sum the gradients coming back from each path.
 
@@ -204,7 +215,7 @@ If training loss decreases while validation loss starts rising, the model is ove
 1. Complete the official [PyTorch Quickstart Tutorial](https://pytorch.org/tutorials/beginner/basics/intro.html).
    - Run the tutorial in a notebook. Make sure you understand the difference between `model.train()` and `model.eval()`, and how `torch.no_grad()` disables gradient tracking during validation.
 1. Write a standalone Python script named `fit_sine.py`:
-   - Generate 1,000 synthetic training pairs where `x` is sampled uniformly between `-pi` and `+pi`, and `y = sin(x) + noise`.
+   - Generate 1,000 synthetic training pairs where $x$ is sampled uniformly between $-\pi$ and $+\pi$, and $y = \sin(x) + \text{noise}$.
    - Build a 2-layer MLP in PyTorch using `nn.Linear`, `nn.Tanh`, and `nn.Linear` with 32 hidden units.
    - Train the model using `optim.Adam` for 500 epochs. Print the loss every 50 epochs and confirm that the model learns to approximate the sine wave.
 

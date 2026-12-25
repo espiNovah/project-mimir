@@ -37,15 +37,15 @@ To understand why LLM serving requires specialized engines, you must understand 
 
 In [Building a Tiny GPT](#/paths/ml), you learned that calculating attention requires computing queries, keys, and values across all tokens:
 
-```text
-Attention(Q, K, V) = softmax((Q @ K.T) / sqrt(d_k)) @ V
-```
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left( \frac{Q K^{\top}}{\sqrt{d_k}} \right) V
+$$
 
-During generation, the model predicts one token at a time. When generating token 51, the keys and values for tokens 1 through 50 have already been computed. Recomputing them from scratch at every single step would require `O(N^2)` matrix operations per token.
+During generation, the model predicts one token at a time. When generating token 51, the keys and values for tokens 1 through 50 have already been computed. Recomputing them from scratch at every single step would cost $O(N)$ extra work for every new token, which adds up to $O(N^2)$ across the whole sequence.
 
-Instead, the model caches the `K` and `V` vectors for all past tokens in GPU VRAM. At each new step:
-1. The model computes `Q`, `K`, and `V` for only the newest single token.
-2. It appends the new `K` and `V` to the **KV cache**.
+Instead, the model caches the $K$ and $V$ vectors for all past tokens in GPU VRAM. At each new step:
+1. The model computes $Q$, $K$, and $V$ for only the newest single token.
+2. It appends the new $K$ and $V$ to the **KV cache**.
 3. It attends over the cached keys and values to predict the next token.
 
 This optimization speeds up computation, but introduces a massive memory bottleneck:
@@ -99,45 +99,52 @@ Before launching a GPU instance on AWS, GCP, or RunPod, you must calculate wheth
 
 Total VRAM required is:
 
-```text
-Total VRAM = Model Weights + KV Cache + Activation / CUDA Overhead (≈ 2 GB)
-```
+$$
+\text{Total VRAM} = \text{Model Weights} + \text{KV Cache} + \text{Activation / CUDA Overhead} \ (\approx 2 \text{ GB})
+$$
+
+*In words: the GPU has to hold the model itself, the cached keys and values for every active conversation, and a couple of gigabytes of working space.*
 
 #### 1. Model weights
-```text
-Weight Memory = Parameter Count * Bytes per Parameter
-```
-- An 8B model in 16-bit (2 bytes): `8 * 2 = 16 GB`
-- An 8B model in 8-bit (1 byte): `8 * 1 = 8 GB`
-- An 8B model in 4-bit (0.5 bytes): `8 * 0.5 = 4 GB`
+
+$$
+\text{Weight Memory} = \text{Parameter Count} \times \text{Bytes per Parameter}
+$$
+
+- An 8B model in 16-bit (2 bytes): $8 \times 2 = 16$ GB
+- An 8B model in 8-bit (1 byte): $8 \times 1 = 8$ GB
+- An 8B model in 4-bit (0.5 bytes): $8 \times 0.5 = 4$ GB
 
 #### 2. KV cache per token
 For a transformer model, each token in context stores a key vector and a value vector across every layer:
 
-```text
-KV Cache per Token (bytes) = 2 * (num_layers * num_kv_heads * head_dim) * precision_bytes
-```
+$$
+\text{KV cache per token (bytes)} = 2 \times (n_{\text{layers}} \times n_{\text{kv heads}} \times d_{\text{head}}) \times \text{precision bytes}
+$$
+
+*In words: one key and one value (the factor of 2) for every layer and every KV head, each a vector of length $d_{\text{head}}$.*
 
 For Llama-3.1-8B (32 layers, 8 KV heads with Grouped-Query Attention, head dimension 128, 16-bit precision):
 
-```text
-KV per Token = 2 * (32 * 8 * 128) * 2 bytes = 131,072 bytes ≈ 128 KB per token
-```
+$$
+\text{KV per token} = 2 \times (32 \times 8 \times 128) \times 2 \text{ bytes} = 131{,}072 \text{ bytes} \approx 128 \text{ KB per token}
+$$
 
 For a 2,048-token conversation:
-- `128 KB * 2,048 tokens ≈ 256 MB` per concurrent active stream.
+- $128 \text{ KB} \times 2{,}048 \text{ tokens} \approx 256 \text{ MB}$ per concurrent active stream.
 
 #### Sizing an example deployment:
 Suppose you rent an **Nvidia A10G GPU (24 GB VRAM)** costing roughly \$1.00 per hour, serving an 8B model quantized with 4-bit AWQ:
 
-```text
-Total VRAM:            24 GB
-Model weights (4-bit): -5.5 GB
-CUDA / Runtime buffer: -2.0 GB
-Available for KV Cache: 16.5 GB (16,500 MB)
-
-Max concurrent 2k streams = 16,500 MB / 256 MB ≈ 64 concurrent streams!
-```
+$$
+\begin{aligned}
+\text{Total VRAM:}\quad & 24 \text{ GB} \\
+\text{Model weights (4-bit):}\quad & -5.5 \text{ GB} \\
+\text{CUDA / Runtime buffer:}\quad & -2.0 \text{ GB} \\
+\text{Available for KV Cache:}\quad & 16.5 \text{ GB} \ (16{,}500 \text{ MB}) \\[6pt]
+\text{Max concurrent 2k streams:}\quad & \frac{16{,}500 \text{ MB}}{256 \text{ MB}} \approx 64 \text{ concurrent streams!}
+\end{aligned}
+$$
 
 A single \$1/hour GPU can actively generate text for 64 users simultaneously without queueing.
 
@@ -150,13 +157,13 @@ When evaluating serving infrastructure, track four primary metrics:
 3. **Total Throughput:** The total number of tokens generated across all concurrent users per second (e.g., 800 tokens/sec across 40 users).
 4. **Cost per Million Tokens:**
 
-```text
-Cost per MTok = (Hourly GPU Cost / Tokens Generated per Hour) * 1,000,000
-```
+$$
+\text{Cost per MTok} = \frac{\text{Hourly GPU Cost}}{\text{Tokens Generated per Hour}} \times 1{,}000{,}000
+$$
 
 If your 24 GB GPU ($1.00/hour) generates an average of 400 tokens per second across its active users:
-- In one hour, it generates `400 * 3,600 = 1,440,000 tokens` (1.44 MTok).
-- Cost per million tokens: `$1.00 / 1.44 ≈ $0.69 per million tokens`.
+- In one hour, it generates $400 \times 3{,}600 = 1{,}440{,}000$ tokens (1.44 MTok).
+- Cost per million tokens: \$1.00 / 1.44 ≈ \$0.69 per million tokens.
 
 Compare this to commercial APIs: if a hosted frontier model costs \$0.80 to \$3.00 per million tokens, running an open model at steady utilization can be significantly cheaper, while guaranteeing complete data privacy, zero data retention, and custom low-rank adapters.
 

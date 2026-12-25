@@ -31,9 +31,9 @@ def norm(a: list[float]) -> float:
 <div class="lesson-content__panel" markdown="1">
 
 1. In `similarity/pure.py`, implement `dot`, `norm`, `normalize` and `cosine_similarity` using only the Python standard library. `cosine_similarity` must raise a clear error for vectors of different lengths and for a zero-length vector (a vector of all zeros has no direction).
-1. In `similarity/fast.py`, implement the same four functions with NumPy, plus `cosine_matrix(X)` that returns the full 20 by 20 similarity matrix in a single matrix multiplication (no Python loops). Hint: normalize every row first, then multiply the matrix by its own transpose.
+1. In `similarity/fast.py`, implement the same four functions with NumPy, plus `cosine_matrix(X)` that returns the full $20 \times 20$ similarity matrix in a single matrix multiplication (no Python loops). Hint: normalize every row first, then multiply the matrix by its own transpose.
 1. Write pytest tests that prove both versions are correct:
-   - Hand-checked cases: `[1, 0]` vs `[0, 1]` gives 0, a vector with itself gives 1, a vector with its negative gives -1, and `[1, 2, 2]` vs `[2, 0, 1]` matches the value you computed by hand in Vectors and Similarity.
+   - Hand-checked cases: $[1, 0]$ vs $[0, 1]$ gives 0, a vector with itself gives 1, a vector with its negative gives $-1$, and $[1, 2, 2]$ vs $[2, 0, 1]$ matches the value you computed by hand in Vectors and Similarity.
    - Agreement: on random vectors, `pure`, `fast`, `numpy` (using `np.dot` and `np.linalg.norm`) and `sklearn.metrics.pairwise.cosine_similarity` agree to within `1e-6`.
    - Scale invariance: multiplying a vector by 10 does not change its cosine similarity with anything.
 1. Embed your 20 sentences and save the vectors to `embeddings.npy` so you don't recompute them every run.

@@ -47,32 +47,36 @@ Query:    "How to reset auth token" ---> [ BERT Encoder ] ---> q (vector: 384)
 Document: "Navigate to User Settings..." -> [ BERT Encoder ] ---> d (vector: 384)
 ```
 
-The bi-encoder passes the query and the document through a transformer encoder separately. It then applies a mean-pooling operation over the token representations to produce fixed-size dense vectors `q` and `d`.
+The bi-encoder passes the query and the document through a transformer encoder separately. It then applies a mean-pooling operation over the token representations to produce fixed-size dense vectors $q$ and $d$.
 
 Because documents are encoded independently of queries, you can pre-compute and store millions of document vectors in a vector database (like pgvector). At query time, you only encode the single incoming query and compute dot products.
 
 Training a bi-encoder uses **contrastive learning**:
-- Pull matching pairs (query, positive document) closer together: maximize `cosine(q, d_positive)`.
-- Push non-matching pairs (query, negative document) farther apart: minimize `cosine(q, d_negative)`.
+- Pull matching pairs (query, positive document) closer together: maximize $\cos(q, d_{\text{positive}})$.
+- Push non-matching pairs (query, negative document) farther apart: minimize $\cos(q, d_{\text{negative}})$.
 
 ### MultipleNegativesRankingLoss and in-batch negatives
 
 The standard loss function for training embedding models is **MultipleNegativesRankingLoss (MNRL)**, an implementation of the InfoNCE (Information Noise-Contrastive Estimation) loss.
 
 Preparing millions of labeled negative pairs is difficult. MNRL uses an elegant trick called **in-batch negatives**:
-- Suppose your training batch contains `B` pairs: `(q_1, p_1), (q_2, p_2), ..., (q_B, p_B)`.
-- For query `q_1`, passage `p_1` is the positive target.
-- Passages `p_2, p_3, ..., p_B` (the positive targets for all other queries in the batch) are automatically treated as negative examples for `q_1`!
+- Suppose your training batch contains $B$ pairs: $(q_1, p_1), (q_2, p_2), \dots, (q_B, p_B)$.
+- For query $q_1$, passage $p_1$ is the positive target.
+- Passages $p_2, p_3, \dots, p_B$ (the positive targets for all other queries in the batch) are automatically treated as negative examples for $q_1$!
 
 ![Bi-encoder architecture and in-batch negatives contrastive learning matrix](assets/images/bi_encoder_contrastive.svg)
 
-Mathematically, for query `i`, the loss is the cross-entropy over the row:
+Mathematically, for query $i$, the loss is the cross-entropy over the row:
 
-```text
-Loss_i = -log( exp(q_i · p_i / scale) / sum_j(exp(q_i · p_j / scale)) )
-```
+$$
+L_i = -\log \frac{\exp(s \cdot q_i \cdot p_i)}{\sum_{j} \exp(s \cdot q_i \cdot p_j)}
+$$
 
-Notice that this is identical to the softmax loss you studied in [Matrices and Probability](#/paths/ml)! A batch of size `B = 64` automatically provides 1 positive pair and 63 negative pairs for every single query with zero manual negative labeling required.
+Here $q_i \cdot p_j$ is the cosine similarity between query $i$ and passage $j$, and $s$ is the `scale` setting in sentence-transformers (20 by default), which sharpens the softmax.
+
+*In words: the loss is small when query $i$ scores its own passage much higher than every other passage in the batch.*
+
+Notice that this is identical to the softmax loss you studied in [Matrices and Probability](#/paths/ml)! A batch of size $B = 64$ automatically provides 1 positive pair and 63 negative pairs for every single query with zero manual negative labeling required.
 
 ### The power of hard negatives: mining with BM25
 
@@ -157,12 +161,12 @@ args = SentenceTransformerTrainingArguments(
 
 You should never deploy a fine-tuned embedding model without proving that retrieval improved on a held-out test set. Use the standard Information Retrieval evaluation metrics from [Evaluating RAG and Regressions](#/paths/core):
 
-1. **Hit@K (Success Rate at K):** Did the true positive document appear anywhere in the top `K` retrieved results?
+1. **Hit@K (Success Rate at K):** Did the true positive document appear anywhere in the top $K$ retrieved results?
    - In RAG, `Hit@5` measures whether the generative LLM was provided the right context in its top 5 chunks.
 2. **Mean Reciprocal Rank (MRR@K):** Evaluates how high up the ranking list the true document appeared.
-   - If the correct document is at rank 1, reciprocal rank is `1/1 = 1.0`.
-   - If at rank 2: `1/2 = 0.5`.
-   - If at rank 4: `1/4 = 0.25`.
+   - If the correct document is at rank 1, reciprocal rank is $1/1 = 1.0$.
+   - If at rank 2: $1/2 = 0.5$.
+   - If at rank 4: $1/4 = 0.25$.
    - MRR is the average across all evaluation queries. Higher MRR means users (and generative models) find answers faster without digging through irrelevant context.
 
 In `sentence-transformers`, you evaluate these metrics automatically using `InformationRetrievalEvaluator`:

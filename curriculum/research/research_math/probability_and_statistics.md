@@ -12,7 +12,7 @@ This section contains a general overview of topics that you will learn in this l
 
 - Sample spaces, events, conditional probability, and avoiding the base-rate fallacy with Bayes' rule.
 - Random variables, linearity of expectation, variance, and covariance.
-- Core probability distributions in AI: Bernoulli, Binomial, Categorical, Gaussian, and Poisson.
+- Core probability distributions in AI: Bernoulli, Binomial, Categorical, Gaussian, and Exponential.
 - The Law of Large Numbers (LLN) and the Central Limit Theorem (CLT).
 - How Maximum Likelihood Estimation (MLE) derives standard machine learning loss functions.
 - Information theory: Shannon entropy, cross-entropy, and the asymmetry of KL divergence.
@@ -22,58 +22,68 @@ This section contains a general overview of topics that you will learn in this l
 
 The fundamental operation in probabilistic AI is **conditioning**: updating probabilities based on observed evidence.
 
-For any two events `A` and `B` with `P(B) > 0`, the **conditional probability** of `A` given `B` is:
+For any two events $A$ and $B$ with $P(B) > 0$, the **conditional probability** of $A$ given $B$ is:
 
-```text
-P(A | B) = P(A and B) / P(B)
-```
+$$
+P(A \mid B) = \frac{P(A \cap B)}{P(B)}
+$$
 
-In generative AI, an autoregressive language model decomposes the joint probability of a sequence of `T` tokens using the **probability chain rule**:
+*In words: restrict attention to the cases where $B$ happened, and ask what fraction of those also have $A$.*
 
-```text
-P(w1, w2, ..., wT) = P(w1) * P(w2 | w1) * P(w3 | w1, w2) * ... * P(wT | w1, ..., w_{T-1})
-```
+In generative AI, an autoregressive language model decomposes the joint probability of a sequence of $T$ tokens using the **probability chain rule**:
 
-Each generation step evaluates the conditional probability distribution `P(w_t | w_{<t})` over the model's vocabulary.
+$$
+P(w_1, w_2, \ldots, w_T) = P(w_1) \cdot P(w_2 \mid w_1) \cdot P(w_3 \mid w_1, w_2) \cdots P(w_T \mid w_1, \ldots, w_{T-1})
+$$
+
+Each generation step evaluates the conditional probability distribution $P(w_t \mid w_{<t})$ over the model's vocabulary.
 
 **Bayes' rule** provides the formula for reversing conditional probabilities:
 
-```text
-P(H | D) = (P(D | H) * P(H)) / P(D)
-```
+$$
+P(H \mid D) = \frac{P(D \mid H)\, P(H)}{P(D)}
+$$
 
-- `P(H)` is the **prior probability** of hypothesis `H`.
-- `P(D | H)` is the **likelihood** of observing data `D` if `H` holds.
-- `P(H | D)` is the **posterior probability** of `H` given the observed data.
+*In words: your belief in a hypothesis after seeing data is your prior belief, reweighted by how well the hypothesis predicts that data.*
 
-A common cognitive error in benchmark interpretation is the **base rate fallacy** (confusing `P(A | B)` with `P(B | A)`). If a prompt-injection vulnerability exists in only 0.1% of customer messages, a guardrail classifier with 98% accuracy and a 2% false-positive rate will produce a flagged result that is wrong more than 95% of the time. You must always multiply by the prior.
+- $P(H)$ is the **prior probability** of hypothesis $H$.
+- $P(D \mid H)$ is the **likelihood** of observing data $D$ if $H$ holds.
+- $P(H \mid D)$ is the **posterior probability** of $H$ given the observed data.
+
+A common cognitive error in benchmark interpretation is the **base rate fallacy** (confusing $P(A \mid B)$ with $P(B \mid A)$). If a prompt-injection vulnerability exists in only 0.1% of customer messages, a guardrail classifier with 98% accuracy and a 2% false-positive rate will produce a flagged result that is wrong more than 95% of the time. You must always multiply by the prior.
 
 ### Random variables, expectation, and variance
 
-A **random variable** `X` is a function that maps outcomes of a random process to real numbers.
+A **random variable** $X$ is a function that maps outcomes of a random process to real numbers.
 
-1. **Expected Value (Mean, μ):** The probability-weighted center of mass of the distribution:
-```text
-Discrete:    E[X] = sum(x * P(X = x))
-Continuous:  E[X] = integral(x * p(x) dx)
-```
+1. **Expected Value (Mean, $\mu$):** The probability-weighted center of mass of the distribution:
+
+$$
+\begin{aligned}
+\text{Discrete:} \quad & \mathbb{E}[X] = \sum_x x\, P(X = x) \\[4pt]
+\text{Continuous:} \quad & \mathbb{E}[X] = \int x\, p(x)\, dx
+\end{aligned}
+$$
 
 The single most useful algebraic property in probability is the **Linearity of Expectation**:
-> For any random variables `X` and `Y`, and any constants `a` and `b`:
-> `E[a*X + b*Y] = a*E[X] + b*E[Y]`
+> For any random variables $X$ and $Y$, and any constants $a$ and $b$:
+> $\mathbb{E}[aX + bY] = a\,\mathbb{E}[X] + b\,\mathbb{E}[Y]$
 
 Crucially, **linearity of expectation holds even when X and Y are dependent!** This property is used constantly in theoretical research to simplify calculations that would otherwise require intractable multi-dimensional integrals.
 
-2. **Variance (σ^2):** Measures the expected squared deviation from the mean:
-```text
-Var(X) = E[(X - E[X])^2] = E[X^2] - (E[X])^2
-```
+2. **Variance ($\sigma^2$):** Measures the expected squared deviation from the mean:
 
-Unlike expectation, variance is **not** linear. For independent random variables, `Var(X + Y) = Var(X) + Var(Y)`. For dependent variables:
-```text
-Var(X + Y) = Var(X) + Var(Y) + 2 * Cov(X, Y)
-```
-where the **covariance** `Cov(X, Y) = E[(X - E[X]) * (Y - E[Y])]` measures how the variables vary together.
+$$
+\operatorname{Var}(X) = \mathbb{E}\bigl[(X - \mathbb{E}[X])^2\bigr] = \mathbb{E}[X^2] - \bigl(\mathbb{E}[X]\bigr)^2
+$$
+
+Unlike expectation, variance is **not** linear. For independent random variables, $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$. For dependent variables:
+
+$$
+\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)
+$$
+
+where the **covariance** $\operatorname{Cov}(X, Y) = \mathbb{E}\bigl[(X - \mathbb{E}[X])(Y - \mathbb{E}[Y])\bigr]$ measures how the variables vary together.
 
 ### Essential probability distributions in machine learning
 
@@ -81,64 +91,68 @@ Every researcher should know five core distributions and their generative storie
 
 | Distribution | Support | Parameters | Mean | Variance | Generative Story in AI |
 | --- | --- | --- | --- | --- | --- |
-| **Bernoulli** | `{0, 1}` | `p` (success prob) | `p` | `p * (1 - p)` | Binary task pass/fail, coin flip |
-| **Binomial** | `{0, 1, ..., n}` | `n` trials, `p` prob | `n * p` | `n * p * (1 - p)` | Number of eval tasks passed out of `n` |
-| **Categorical** | `{1, ..., K}` | probabilities `p1, ..., pK` | — | — | Softmax output distribution over vocabulary tokens |
-| **Gaussian (Normal)** | `(-inf, +inf)` | mean `μ`, variance `σ^2` | `μ` | `σ^2` | Measurement noise, parameter initialization |
-| **Exponential** | `[0, +inf)` | rate `λ` | `1 / λ` | `1 / λ^2` | Waiting time between API request arrivals |
+| **Bernoulli** | $\{0, 1\}$ | $p$ (success prob) | $p$ | $p\,(1 - p)$ | Binary task pass/fail, coin flip |
+| **Binomial** | $\{0, 1, \ldots, n\}$ | $n$ trials, $p$ prob | $np$ | $np\,(1 - p)$ | Number of eval tasks passed out of $n$ |
+| **Categorical** | $\{1, \ldots, K\}$ | probabilities $p_1, \ldots, p_K$ | — | — | Softmax output distribution over vocabulary tokens |
+| **Gaussian (Normal)** | $(-\infty, +\infty)$ | mean $\mu$, variance $\sigma^2$ | $\mu$ | $\sigma^2$ | Measurement noise, parameter initialization |
+| **Exponential** | $[0, +\infty)$ | rate $\lambda$ | $1 / \lambda$ | $1 / \lambda^2$ | Waiting time between API request arrivals |
 
 ### The Law of Large Numbers and the Central Limit Theorem
 
 Why can we trust empirical evaluation benchmarks?
 
-The **Law of Large Numbers (LLN)** states that as the number of independent, identically distributed (i.i.d.) observations `n` grows, the sample mean `x_bar = (1/n) * sum(X_i)` converges to the true population mean `μ`:
+The **Law of Large Numbers (LLN)** states that as the number of independent, identically distributed (i.i.d.) observations $n$ grows, the sample mean $\bar{x} = \frac{1}{n} \sum_{i} X_i$ converges to the true population mean $\mu$:
 
-```text
-lim_{n -> inf} P(|x_bar - μ| < ε) = 1
-```
+$$
+\lim_{n \to \infty} P\bigl(\lvert \bar{x} - \mu \rvert < \varepsilon\bigr) = 1
+$$
 
-The **Central Limit Theorem (CLT)** describes the distribution of that error. Regardless of the underlying distribution of `X` (even if `X` is skewed, bimodal, or discrete), the sum or average of a large number of independent variables approaches a Gaussian normal distribution:
+*In words: with enough samples, the sample average lands as close to the true mean as you like, with probability approaching certainty.*
 
-```text
-x_bar ≈ Normal(μ, σ^2 / n)
-```
+The **Central Limit Theorem (CLT)** describes the distribution of that error. Regardless of the underlying distribution of $X$ (even if $X$ is skewed, bimodal, or discrete), the sum or average of a large number of independent variables approaches a Gaussian normal distribution:
+
+$$
+\bar{x} \approx \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right)
+$$
 
 The standard deviation of the sample mean is the **Standard Error (SE)**:
 
-```text
-SE = σ / sqrt(n)
-```
+$$
+\text{SE} = \frac{\sigma}{\sqrt{n}}
+$$
 
 Notice the square root in the denominator:
-- To cut your evaluation uncertainty (margin of error) in half, you must quadruple (`4x`) the number of evaluation examples.
-- To reduce error by a factor of 10, you need `100x` more test cases.
+- To cut your evaluation uncertainty (margin of error) in half, you must quadruple ($4\times$) the number of evaluation examples.
+- To reduce error by a factor of 10, you need $100\times$ more test cases.
 
 ### Maximum likelihood estimation as loss minimization
 
 How do probability distributions connect to training neural networks? The bridge is **Maximum Likelihood Estimation (MLE)**.
 
-Suppose you have observed a dataset of independent examples `D = {x1, x2, ..., xN}`, and you want to fit a parameterized probability distribution `p_θ(x)` (such as a neural network with weights `θ`).
+Suppose you have observed a dataset of independent examples $D = \{x_1, x_2, \ldots, x_N\}$, and you want to fit a parameterized probability distribution $p_\theta(x)$ (such as a neural network with weights $\theta$).
 
-The likelihood function is the probability of observing the entire dataset under parameter setting `θ`:
+The likelihood function is the probability of observing the entire dataset under parameter setting $\theta$:
 
-```text
-L(θ) = P(D | θ) = product_{i=1}^{N} p_θ(x_i)
-```
+$$
+L(\theta) = P(D \mid \theta) = \prod_{i=1}^{N} p_\theta(x_i)
+$$
 
 Multiplying thousands of probabilities causes numerical underflow. Because the logarithm is a monotonically increasing function, maximizing likelihood is mathematically equivalent to maximizing the log-likelihood:
 
-```text
-log L(θ) = sum_{i=1}^{N} log p_θ(x_i)
-```
+$$
+\log L(\theta) = \sum_{i=1}^{N} \log p_\theta(x_i)
+$$
 
 In optimization, algorithms minimize loss rather than maximize gain. We negate the objective to obtain the **Negative Log-Likelihood (NLL)**:
 
-```text
-Loss(θ) = -sum_{i=1}^{N} log p_θ(x_i)
-```
+$$
+\text{Loss}(\theta) = -\sum_{i=1}^{N} \log p_\theta(x_i)
+$$
 
-- When `p_θ(y | x)` is a Categorical distribution parameterized by a softmax output layer, minimizing negative log-likelihood produces **cross-entropy loss** (used in next-token prediction and classification).
-- When `p_θ(y | x)` is a Gaussian distribution with mean `f_θ(x)` and constant variance `σ^2`, minimizing negative log-likelihood produces **mean squared error (MSE)**.
+*In words: the loss is the total surprise the model feels at the data it was trained on, so lowering it makes the observed data more probable.*
+
+- When $p_\theta(y \mid x)$ is a Categorical distribution parameterized by a softmax output layer, minimizing negative log-likelihood produces **cross-entropy loss** (used in next-token prediction and classification).
+- When $p_\theta(y \mid x)$ is a Gaussian distribution with mean $f_\theta(x)$ and constant variance $\sigma^2$, minimizing negative log-likelihood produces **mean squared error (MSE)**.
 
 Standard deep learning loss functions are simply maximum likelihood estimation under different distributional assumptions.
 
@@ -148,42 +162,50 @@ Information theory, founded by Claude Shannon in 1948, quantifies the amount of 
 
 ![Probability, information theory, and sample size uncertainty](assets/images/probability_information_theory.svg)
 
-1. **Shannon Entropy `H(P)`:** Measures the average surprise or uncertainty inherent in a distribution `P`:
-```text
-H(P) = -sum_x P(x) * log2(P(x))
-```
-If an event is guaranteed (`P(x) = 1`), entropy is 0 (zero uncertainty). If an outcome is uniformly random across `K` choices, entropy is maximized at `log2(K)` bits.
+1. **Shannon Entropy $H(P)$:** Measures the average surprise or uncertainty inherent in a distribution $P$:
 
-2. **Cross-Entropy `H(P, Q)`:** The expected number of bits needed to encode events from true distribution `P` using a code optimized for model distribution `Q`:
-```text
-H(P, Q) = -sum_x P(x) * log(Q(x))
-```
-When training a language model, `P` is the ground-truth one-hot distribution for the actual token, and `Q` is the model's softmax prediction.
+$$
+H(P) = -\sum_x P(x) \log_2 P(x)
+$$
 
-3. **Kullback-Leibler (KL) Divergence `D_KL(P || Q)`:** The relative entropy measuring the information lost when approximating true distribution `P` with model distribution `Q`:
-```text
-D_KL(P || Q) = sum_x P(x) * log(P(x) / Q(x)) = H(P, Q) - H(P)
-```
+If an event is guaranteed ($P(x) = 1$), entropy is 0 (zero uncertainty). If an outcome is uniformly random across $K$ choices, entropy is maximized at $\log_2 K$ bits.
+
+2. **Cross-Entropy $H(P, Q)$:** The expected number of bits needed to encode events from true distribution $P$ using a code optimized for model distribution $Q$:
+
+$$
+H(P, Q) = -\sum_x P(x) \log Q(x)
+$$
+
+When training a language model, $P$ is the ground-truth one-hot distribution for the actual token, and $Q$ is the model's softmax prediction.
+
+3. **Kullback-Leibler (KL) Divergence $D_{\mathrm{KL}}(P \parallel Q)$:** The relative entropy measuring the information lost when approximating true distribution $P$ with model distribution $Q$:
+
+$$
+D_{\mathrm{KL}}(P \parallel Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = H(P, Q) - H(P)
+$$
+
+*In words: KL divergence is the extra cost of using the model's code instead of the true one, which is cross-entropy minus the unavoidable entropy.*
 
 Three critical mathematical properties of KL divergence:
-- **Non-negativity (Gibbs' inequality):** `D_KL(P || Q) >= 0`, with equality if and only if `P = Q` almost everywhere.
-- **Asymmetry:** `D_KL(P || Q) != D_KL(Q || P)`. It is an informational distance, not a metric distance.
-- **Role in RLHF and DPO:** In [RL for Language Models](#/paths/research), fine-tuning optimizes reward subject to a penalty on `D_KL(π_new || π_initial)`. This penalty acts as a probabilistic leash, preventing the model from collapsing into repetitive text or reward hacking.
+- **Non-negativity (Gibbs' inequality):** $D_{\mathrm{KL}}(P \parallel Q) \ge 0$, with equality if and only if $P = Q$ almost everywhere.
+- **Asymmetry:** $D_{\mathrm{KL}}(P \parallel Q) \ne D_{\mathrm{KL}}(Q \parallel P)$. It is an informational distance, not a metric distance.
+- **Role in RLHF and DPO:** In [RL for Language Models](#/paths/research), fine-tuning optimizes reward subject to a penalty on $D_{\mathrm{KL}}(\pi_{\text{new}} \parallel \pi_{\text{initial}})$. This penalty acts as a probabilistic leash, preventing the model from collapsing into repetitive text or reward hacking.
 
 ### Statistical significance, confidence intervals, and the bootstrap
 
 When comparing two models or measuring eval performance, point estimates alone ("Model A scored 82%, Model B scored 79%") are scientifically meaningless without quantifying uncertainty.
 
-1. **Confidence Interval (CI):** An interval `[lower, upper]` computed from sample data that, under repeated hypothetical experiments, will contain the true population parameter a specified percentage of the time (typically 95%).
-   - For a sample pass rate `p_hat` across `n` trials:
-   ```text
-   95% CI ≈ p_hat ± 1.96 * sqrt(p_hat * (1 - p_hat) / n)
-   ```
+1. **Confidence Interval (CI):** An interval $[\text{lower}, \text{upper}]$ computed from sample data that, under repeated hypothetical experiments, will contain the true population parameter a specified percentage of the time (typically 95%).
+   - For a sample pass rate $\hat{p}$ across $n$ trials:
+
+   $$
+   95\%\ \text{CI} \approx \hat{p} \pm 1.96 \sqrt{\frac{\hat{p}\,(1 - \hat{p})}{n}}
+   $$
 
 2. **The Non-Parametric Bootstrap (Efron, 1979):**
 When calculating confidence intervals for non-standard metrics (such as F1 score, NDCG, pass^k, or latency percentiles like p95) where analytical formulas do not exist or normality assumptions fail, use the bootstrap:
-- Take your sample dataset of `n` observed test outcomes.
-- Draw a sample of size `n` with replacement from your dataset.
+- Take your sample dataset of $n$ observed test outcomes.
+- Draw a sample of size $n$ with replacement from your dataset.
 - Compute the metric on the resampled data.
 - Repeat 1,000 to 10,000 times to generate an empirical bootstrap distribution.
 - The 2.5th and 97.5th percentiles of the bootstrap distribution form the **empirical 95% confidence interval**.
@@ -228,8 +250,8 @@ print(f"95% Bootstrap CI:   [{ci_lower:.1%}, {ci_upper:.1%}]")
    - Review why reporting LLM benchmarks without error bars leads to false claims of model superiority.
 1. Write a Python simulation script named `clt_simulation.py`:
    - Simulate an evaluation benchmark where the true agent accuracy is 70%.
-   - Run 1,000 repeated eval experiments of sample sizes `n = 20, 100, 500`.
-   - Compute the standard deviation of measured pass rates for each `n` and verify that the ratio of standard deviations matches `sqrt(500) / sqrt(100) ≈ 2.23`.
+   - Run 1,000 repeated eval experiments of sample sizes $n = 20, 100, 500$.
+   - Compute the standard deviation of measured pass rates for each $n$ and verify that the ratio of standard deviations matches $\sqrt{500} / \sqrt{100} \approx 2.24$.
 
 </div>
 

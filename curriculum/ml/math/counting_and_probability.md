@@ -20,12 +20,14 @@ This section contains a general overview of topics that you will learn in this l
 
 Suppose you want to compare prompt setups. You have 3 system prompts, 4 sets of few-shot examples and 2 temperature settings. How many distinct setups is that?
 
-For each of the 3 system prompts you can pick any of the 4 example sets, which gives 12 pairs. For each of those 12 pairs you can pick either temperature, which gives 24. This is the **multiplication principle**: if one choice has `a` options and a second, separate choice has `b` options, there are `a * b` ways to make both choices. It extends to any number of choices.
+For each of the 3 system prompts you can pick any of the 4 example sets, which gives 12 pairs. For each of those 12 pairs you can pick either temperature, which gives 24. This is the **multiplication principle**: if one choice has $a$ options and a second, separate choice has $b$ options, there are $a \times b$ ways to make both choices. It extends to any number of choices.
 
-```text
-3 system prompts * 4 example sets * 2 temperatures = 24 setups
-24 setups * 100 eval items = 2,400 API calls
-```
+$$
+\begin{aligned}
+3 \text{ system prompts} \times 4 \text{ example sets} \times 2 \text{ temperatures} &= 24 \text{ setups} \\
+24 \text{ setups} \times 100 \text{ eval items} &= 2{,}400 \text{ API calls}
+\end{aligned}
+$$
 
 Experiment grids grow by multiplication, and so do their costs: add one more option with 3 values and 2,400 calls become 7,200. Multiply it out before you launch a sweep.
 
@@ -33,19 +35,27 @@ Experiment grids grow by multiplication, and so do their costs: add one more opt
 
 Now you have 20 candidate examples for a few-shot prompt and room for 3. How many ways can you fill the prompt?
 
-The first slot has 20 options. Once you've used one example, the second slot has 19, and the third has 18. By the multiplication principle that's `20 * 19 * 18 = 6,840` ordered arrangements. An ordered selection like this is a **permutation**. Picking `k` items in order from `n` is written `P(n, k)`:
+The first slot has 20 options. Once you've used one example, the second slot has 19, and the third has 18. By the multiplication principle that's $20 \times 19 \times 18 = 6{,}840$ ordered arrangements. An ordered selection like this is a **permutation**. Picking $k$ items in order from $n$ is written $P(n, k)$:
 
-```text
-P(n, k) = n! / (n - k)!        P(20, 3) = 20 * 19 * 18 = 6,840
-```
+$$
+P(n, k) = \frac{n!}{(n - k)!}
+\qquad
+P(20, 3) = 20 \times 19 \times 18 = 6{,}840
+$$
 
-Here `n!` ("n factorial") means `n * (n - 1) * ... * 1`, so `4! = 24`.
+*In words: multiply $n$ by each smaller number until you have filled all $k$ slots.*
 
-But perhaps you only care *which* three examples go in, not their order. Each group of 3 shows up in the 6,840 count once for every way to order it, which is `3! = 6` times. Divide that out and you get the number of **combinations**, unordered selections, written `C(n, k)` and read "n choose k":
+Here $n!$ ("n factorial") means $n \times (n - 1) \times \cdots \times 1$, so $4! = 24$.
 
-```text
-C(n, k) = n! / (k! * (n - k)!)     C(20, 3) = 6,840 / 6 = 1,140
-```
+But perhaps you only care *which* three examples go in, not their order. Each group of 3 shows up in the 6,840 count once for every way to order it, which is $3! = 6$ times. Divide that out and you get the number of **combinations**, unordered selections, written $C(n, k)$ and read "n choose k":
+
+$$
+C(n, k) = \frac{n!}{k!\,(n - k)!}
+\qquad
+C(20, 3) = \frac{6{,}840}{6} = 1{,}140
+$$
+
+*In words: count the ordered picks, then divide by the number of ways to shuffle each group, because order no longer counts.*
 
 So before counting anything, ask one question: **does order matter?** If swapping two picks gives a different result (a ranking, a sequence, roles like "first example" and "last example"), count permutations. If swapping gives the same result (a team, a sample of eval items, a hand of cards), count combinations.
 
@@ -93,21 +103,21 @@ The last four lines are the next section.
 
 When every outcome is equally likely, the probability of an event is:
 
-```text
-P(event) = number of favorable outcomes / total number of outcomes
-```
+$$
+P(\text{event}) = \frac{\text{number of favorable outcomes}}{\text{total number of outcomes}}
+$$
 
-Roll a fair die: 3 of the 6 faces are even, so `P(even) = 3/6 = 1/2`. The words **equally likely** matter: "pass or fail" has two outcomes, but that doesn't make each one 1/2.
+Roll a fair die: 3 of the 6 faces are even, so $P(\text{even}) = 3/6 = 1/2$. The words **equally likely** matter: "pass or fail" has two outcomes, but that doesn't make each one $1/2$.
 
-Here is the smoke-test question from the introduction. Your eval set has 50 items, 10 of which you've labeled hard. To get a quick signal on a new prompt, you draw 5 items at random. A random draw makes every group of 5 equally likely, and order doesn't matter, so the total is `C(50, 5) = 2,118,760` possible samples.
+Here is the smoke-test question from the introduction. Your eval set has 50 items, 10 of which you've labeled hard. To get a quick signal on a new prompt, you draw 5 items at random. A random draw makes every group of 5 equally likely, and order doesn't matter, so the total is $C(50, 5) = 2{,}118{,}760$ possible samples.
 
-How many of those contain no hard items? All 5 must come from the 40 easy ones: `C(40, 5) = 658,008`. Divide:
+How many of those contain no hard items? All 5 must come from the 40 easy ones: $C(40, 5) = 658{,}008$. Divide:
 
-```text
-P(no hard items) = C(40, 5) / C(50, 5) = 658,008 / 2,118,760 = 0.311
-```
+$$
+P(\text{no hard items}) = \frac{C(40, 5)}{C(50, 5)} = \frac{658{,}008}{2{,}118{,}760} = 0.311
+$$
 
-Almost a third of the time, your smoke test never touches the hard cases, and "5 out of 5 passed" tells you nothing about them. When a count needs items from two groups, multiply the choices within each group. Exactly 2 hard items means choosing 2 of the 10 hard and 3 of the 40 easy: `C(10, 2) * C(40, 3) = 45 * 9,880 = 444,600` samples, a probability of 0.210.
+Almost a third of the time, your smoke test never touches the hard cases, and "5 out of 5 passed" tells you nothing about them. When a count needs items from two groups, multiply the choices within each group. Exactly 2 hard items means choosing 2 of the 10 hard and 3 of the 40 easy: $C(10, 2) \times C(40, 3) = 45 \times 9{,}880 = 444{,}600$ samples, a probability of 0.210.
 
 This is one reason the [Eval Statistics](#/lessons/core/eval-statistics) lesson pushed you toward larger samples, and why some teams use **stratified sampling**: drawing a fixed number from each labeled group, so the hard cases can't be skipped by chance.
 
@@ -115,23 +125,29 @@ This is one reason the [Eval Statistics](#/lessons/core/eval-statistics) lesson 
 
 "At least one" questions are awkward to count directly. At least one hard item means exactly one, or exactly two, and so on up to five. Instead, count the opposite. The **complement** of an event is everything where it doesn't happen, and the two probabilities add up to 1:
 
-```text
-P(at least one) = 1 - P(none)
-```
+$$
+P(\text{at least one}) = 1 - P(\text{none})
+$$
 
-So `P(at least one hard item) = 1 - 0.311 = 0.689`.
+*In words: work out the chance that it never happens, and take that away from 1.*
 
-The trick is most useful with repeated tries. Roll a die 4 times. Each roll misses a six with probability 5/6, and when the rolls don't affect each other you multiply: `P(no sixes) = (5/6)^4 = 625/1296`. So `P(at least one six) = 1 - 625/1296 = 671/1296`, about 0.518. A common mistake is to add the chances, `4 * 1/6 = 0.667`. Adding fails because it counts runs with two sixes twice, and with 7 rolls it would give a "probability" above 1.
+So $P(\text{at least one hard item}) = 1 - 0.311 = 0.689$.
 
-Code generation benchmarks use exactly this. **pass@k** is the probability that at least one of `k` sampled answers passes the tests. If each sample passes with probability `p`, independently:
+The trick is most useful with repeated tries. Roll a die 4 times. Each roll misses a six with probability $5/6$, and when the rolls don't affect each other you multiply: $P(\text{no sixes}) = (5/6)^4 = 625/1296$. So $P(\text{at least one six}) = 1 - 625/1296 = 671/1296$, about 0.518. A common mistake is to add the chances, $4 \times 1/6 = 0.667$. Adding fails because it counts runs with two sixes twice, and with 7 rolls it would give a "probability" above 1.
 
-```text
-pass@k = 1 - (1 - p)^k        p = 0.3, k = 5:  1 - 0.7^5 = 1 - 0.168 = 0.832
-```
+Code generation benchmarks use exactly this. **pass@k** is the probability that at least one of $k$ sampled answers passes the tests. If each sample passes with probability $p$, independently:
 
-A model that solves a problem 30% of the time per try solves it 83% of the time with five tries and a test suite to pick the winner. That's the case for generate-and-test loops, and the reason to check which `k` a reported score uses.
+$$
+\text{pass@}k = 1 - (1 - p)^k
+\qquad
+p = 0.3,\ k = 5: \quad 1 - 0.7^5 = 1 - 0.168 = 0.832
+$$
 
-In practice you don't know `p`. The [HumanEval paper](https://arxiv.org/abs/2107.03374) that introduced pass@k estimates it from real samples: generate `n` answers, count the `c` that pass, and ask what fraction of all possible groups of `k` contains at least one passing answer. That's the smoke-test calculation again, with failures playing the role of easy items:
+*In words: the chance that all $k$ tries fail is $(1 - p)^k$; everything else is a run where at least one passes.*
+
+A model that solves a problem 30% of the time per try solves it 83% of the time with five tries and a test suite to pick the winner. That's the case for generate-and-test loops, and the reason to check which $k$ a reported score uses.
+
+In practice you don't know $p$. The [HumanEval paper](https://arxiv.org/abs/2107.03374) that introduced pass@k estimates it from real samples: generate $n$ answers, count the $c$ that pass, and ask what fraction of all possible groups of $k$ contains at least one passing answer. That's the smoke-test calculation again, with failures playing the role of easy items:
 
 ```python
 # pass_at_k.py: chance that at least one of k samples passes.
@@ -172,19 +188,23 @@ With only 10 samples the estimate (0.917) differs from the formula (0.832), beca
 
 Two words get confused constantly, and they mean nearly opposite things.
 
-Events are **independent** when knowing one happened doesn't change the probability of the other. Then `P(A and B) = P(A) * P(B)`. Say an output fails a format check 10% of the time and fails an LLM judge 20% of the time, and the two failures are independent. The chance it fails both is `0.1 * 0.2 = 0.02`, and the chance it fails at least one is `1 - 0.9 * 0.8 = 0.28`.
+Events are **independent** when knowing one happened doesn't change the probability of the other. Then $P(A \text{ and } B) = P(A) \cdot P(B)$. Say an output fails a format check 10% of the time and fails an LLM judge 20% of the time, and the two failures are independent. The chance it fails both is $0.1 \times 0.2 = 0.02$, and the chance it fails at least one is $1 - 0.9 \times 0.8 = 0.28$.
 
-Events are **mutually exclusive** when they can't both happen. Then `P(A and B) = 0`, and `P(A or B) = P(A) + P(B)`. A single-label classifier that tags 40% of emails "billing" and 30% "bug" tags 70% as one or the other, because no email gets both tags.
+Events are **mutually exclusive** when they can't both happen. Then $P(A \text{ and } B) = 0$, and $P(A \text{ or } B) = P(A) + P(B)$. A single-label classifier that tags 40% of emails "billing" and 30% "bug" tags 70% as one or the other, because no email gets both tags.
 
 For events that overlap, the general rule subtracts the overlap so it isn't counted twice:
 
-```text
-P(A or B) = P(A) + P(B) - P(A and B)      0.1 + 0.2 - 0.02 = 0.28
-```
+$$
+P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)
+\qquad
+0.1 + 0.2 - 0.02 = 0.28
+$$
+
+*In words: add the two chances, then take away the overlap so the cases where both happen aren't counted twice.*
 
 Mutually exclusive events (that can each actually happen) are never independent: if an email is tagged "billing", you know for certain it isn't tagged "bug". So never add probabilities for "or" unless the events can't overlap, and never multiply for "and" unless you have a reason to believe they're independent.
 
-That reason is often missing. The pass@k formula above assumes each sample is an independent try with the same `p`. Across a benchmark that's false: some problems are hard for every sample, so failures cluster. If you average `p` over a benchmark and plug it into `1 - (1 - p)^k`, you'll overstate pass@k. That's why the paper estimates per problem.
+That reason is often missing. The pass@k formula above assumes each sample is an independent try with the same $p$. Across a benchmark that's false: some problems are hard for every sample, so failures cluster. If you average $p$ over a benchmark and plug it into $1 - (1 - p)^k$, you'll overstate pass@k. That's why the paper estimates per problem.
 
 ### Bayes with real numbers
 
@@ -203,20 +223,24 @@ Most people guess something near 95%. The easiest way to apply Bayes' rule is a 
 
 Now keep only the flagged column. 293 messages were flagged and 95 of them are harmful:
 
-```text
-P(harmful | flagged) = 95 / 293 = 0.324
-```
+$$
+P(\text{harmful} \mid \text{flagged}) = \frac{95}{293} = 0.324
+$$
 
 About one flag in three is real. The classifier isn't bad; the problem is that safe messages outnumber harmful ones 99 to 1, so even a small error rate on the big group produces twice as many false alarms as true catches. Ignoring the base rate and trusting the 95% is called the **base-rate fallacy**.
 
-You've seen this number before under another name. `P(harmful | flagged)` is the classifier's **precision**, from [Eval Statistics](#/lessons/core/eval-statistics), and the table is a confusion matrix with counts filled in. Bayes' rule is how precision depends on the base rate, which is why the same classifier behaves very differently on different traffic. Run it on a queue where 10% of messages are harmful (say, ones users already reported) and the table becomes 950 true flags against 180 false ones: precision `950 / 1,130 = 0.841`. Same model, very different flag quality.
+You've seen this number before under another name. $P(\text{harmful} \mid \text{flagged})$ is the classifier's **precision**, from [Eval Statistics](#/lessons/core/eval-statistics), and the table is a confusion matrix with counts filled in. Bayes' rule is how precision depends on the base rate, which is why the same classifier behaves very differently on different traffic. Run it on a queue where 10% of messages are harmful (say, ones users already reported) and the table becomes 950 true flags against 180 false ones: precision $950 / 1{,}130 = 0.841$. Same model, very different flag quality.
 
 The formula version gives the same answer, with the flagged total in the denominator:
 
-```text
-P(harmful | flagged) = (0.95 * 0.01) / (0.95 * 0.01 + 0.02 * 0.99)
-                     = 0.0095 / 0.0293 = 0.324
-```
+$$
+\begin{aligned}
+P(\text{harmful} \mid \text{flagged}) &= \frac{0.95 \times 0.01}{0.95 \times 0.01 + 0.02 \times 0.99} \\[4pt]
+&= \frac{0.0095}{0.0293} = 0.324
+\end{aligned}
+$$
+
+*In words: of all the flags, true catches plus false alarms, the fraction that are true catches.*
 
 So when you design a review queue, budget human reviewers for the false alarms too.
 
@@ -224,14 +248,18 @@ So when you design a review queue, budget human reviewers for the false alarms t
 
 You run a model on 20 eval items. If its true pass rate is 80% and each item is an independent try, how likely is each score?
 
-One particular sequence with exactly 16 passes and 4 fails has probability `0.8^16 * 0.2^4`. But the 16 passes could fall on any 16 of the 20 items, and order doesn't matter, so there are `C(20, 16) = 4,845` such sequences. Multiply:
+One particular sequence with exactly 16 passes and 4 fails has probability $0.8^{16} \times 0.2^4$. But the 16 passes could fall on any 16 of the 20 items, and order doesn't matter, so there are $C(20, 16) = 4{,}845$ such sequences. Multiply:
 
-```text
-P(exactly k passes out of n) = C(n, k) * p^k * (1 - p)^(n - k)
-P(16 of 20)                  = 4,845 * 0.8^16 * 0.2^4 = 0.218
-```
+$$
+\begin{aligned}
+P(\text{exactly } k \text{ passes out of } n) &= C(n, k) \cdot p^k \, (1 - p)^{n - k} \\[4pt]
+P(16 \text{ of } 20) &= 4{,}845 \times 0.8^{16} \times 0.2^4 = 0.218
+\end{aligned}
+$$
 
-That is the **binomial distribution**: the number of successes in `n` independent tries that each succeed with probability `p`. It's the distribution behind the standard error you used in Eval Statistics.
+*In words: the chance of one particular run with $k$ passes, times the number of ways those $k$ passes could be arranged.*
+
+That is the **binomial distribution**: the number of successes in $n$ independent tries that each succeed with probability $p$. It's the distribution behind the standard error you used in Eval Statistics.
 
 ```python
 # binomial.py: how a 20-item eval score spreads when the true pass rate is 80%.
@@ -337,7 +365,7 @@ Some questions, like pass@k when samples are correlated, have no tidy formula. A
 1. Work through the [Khan Academy unit on counting, permutations and combinations](https://www.khanacademy.org/math/statistics-probability/counting-permutations-and-combinations) for practice problems with instant feedback.
    - Do the permutations, combinations and "probability using combinatorics" lessons. Before each problem, say out loud whether order matters.
 1. Explore [Seeing Theory's Compound Probability chapter](https://seeing-theory.brown.edu/compound-probability/index.html), which animates counting and conditional probability.
-   - Use the counting and conditional probability sections. Then open the binomial distribution in [the Probability Distributions chapter](https://seeing-theory.brown.edu/probability-distributions/index.html) and change `n` and `p` to see the shape move.
+   - Use the counting and conditional probability sections. Then open the binomial distribution in [the Probability Distributions chapter](https://seeing-theory.brown.edu/probability-distributions/index.html) and change $n$ and $p$ to see the shape move.
 1. Watch 3Blue1Brown's [The medical test paradox, and redesigning Bayes' rule](https://www.youtube.com/watch?v=lG4VkPoG3ko), which is the natural-frequency table from this lesson told visually, with a useful new way to state Bayes' rule.
 1. Build a `probability_lab.py` script that computes and then checks its own answers:
    - Write `pass_at_k(n, c, k)` and `bayes_precision(base_rate, recall, false_positive_rate)`. Check by hand that `bayes_precision(0.01, 0.95, 0.02)` gives about 0.324.

@@ -18,7 +18,7 @@ This section contains a general overview of topics that you will learn in this l
 
 ### Learning without labels
 
-In supervised learning you have features `X` and labels `y`, and you can grade every prediction against the right answer. In unsupervised learning you only have `X`. There is no right answer to grade against, so the algorithm's job is different: describe how the data is organized. Which examples resemble each other? Are there natural groups? Which examples are unusual?
+In supervised learning you have features $X$ and labels $y$, and you can grade every prediction against the right answer. In unsupervised learning you only have $X$. There is no right answer to grade against, so the algorithm's job is different: describe how the data is organized. Which examples resemble each other? Are there natural groups? Which examples are unusual?
 
 That missing answer key changes how you work. A classifier comes with a score you can trust, such as test accuracy. A clustering has no accuracy, only measures of how tidy the groups are, and a tidy grouping can still be useless. So clustering is mainly a tool for **exploration**: it proposes groups, and a human reads them and decides what they mean. Keep that division of labor in mind for the rest of the lesson.
 
@@ -35,80 +35,83 @@ You won't often ship a clustering model to users. You'll use clustering to under
 
 Clustering needs a definition of "similar." K-means uses **Euclidean distance**: the straight-line distance between two points, the one you'd measure with a ruler. Each example is a point whose coordinates are its feature values. For two points with two features each:
 
-```text
-distance(p, q) = √( (p1 − q1)² + (p2 − q2)² )
-```
+$$
+d(p, q) = \sqrt{(p_1 - q_1)^2 + (p_2 - q_2)^2}
+$$
 
-Subtract each coordinate, square the differences, add them up and take the square root. With more features you add more squared terms; nothing else changes. For example, the distance from `(2, 1)` to `(7, 9)` is `√(5² + 8²) = √89 ≈ 9.43`.
+Subtract each coordinate, square the differences, add them up and take the square root. With more features you add more squared terms; nothing else changes. For example, the distance from $(2, 1)$ to $(7, 9)$ is $\sqrt{5^2 + 8^2} = \sqrt{89} \approx 9.43$.
 
 When you only need to know which of two points is closer, you can skip the square root. The **squared distance** is smaller whenever the distance is smaller, so it gives the same answer with less arithmetic. That's what the hand example below uses. (The RAG section's Vectors and Similarity lesson adds cosine similarity, the other common measure, and shows how the two relate.)
 
 ### K-means by hand
 
-**K-means** splits the data into `k` clusters, where you choose `k`. Each cluster has a **centroid**, its center point, which is the average of the points in it. The algorithm repeats two steps:
+**K-means** splits the data into $k$ clusters, where you choose $k$. Each cluster has a **centroid**, its center point, which is the average of the points in it. The algorithm repeats two steps:
 
 1. **Assign:** put each point in the cluster whose centroid is nearest.
 1. **Update:** move each centroid to the average of the points now assigned to it.
 
-It stops when an assign step changes nothing. To start, it needs `k` initial centroids, and the simplest choice is `k` of the points themselves, picked at random.
+It stops when an assign step changes nothing. To start, it needs $k$ initial centroids, and the simplest choice is $k$ of the points themselves, picked at random.
 
 Here are six failed agent traces, each described by two numbers: how many tool calls it made, and how many thousand tokens it used.
 
-```text
-trace   tool calls   thousand tokens
-A       2            1
-B       1            3
-C       3            2
-D       7            9
-E       8            6
-F       6            6
-```
+| Trace | Tool calls | Thousand tokens |
+|---|---|---|
+| A | 2 | 1 |
+| B | 1 | 3 |
+| C | 3 | 2 |
+| D | 7 | 9 |
+| E | 8 | 6 |
+| F | 6 | 6 |
 
-Use `k = 2`, and suppose the random start picked A and B, so the starting centroids are `c1 = (2, 1)` and `c2 = (1, 3)`.
+Use $k = 2$, and suppose the random start picked A and B, so the starting centroids are $c_1 = (2, 1)$ and $c_2 = (1, 3)$.
 
 **Round 1, assign.** Squared distance from each point to each centroid:
 
-```text
-A (2,1): to c1 = 0² + 0² = 0       to c2 = 1² + 2² = 5     → c1
-B (1,3): to c1 = 1² + 2² = 5       to c2 = 0               → c2
-C (3,2): to c1 = 1² + 1² = 2       to c2 = 2² + 1² = 5     → c1
-D (7,9): to c1 = 5² + 8² = 89      to c2 = 6² + 6² = 72    → c2
-E (8,6): to c1 = 6² + 5² = 61      to c2 = 7² + 3² = 58    → c2
-F (6,6): to c1 = 4² + 5² = 41      to c2 = 5² + 3² = 34    → c2
-```
+| Point | To $c_1$ | To $c_2$ | Nearest |
+|---|---|---|---|
+| A $(2, 1)$ | $0^2 + 0^2 = 0$ | $1^2 + 2^2 = 5$ | $c_1$ |
+| B $(1, 3)$ | $1^2 + 2^2 = 5$ | $0$ | $c_2$ |
+| C $(3, 2)$ | $1^2 + 1^2 = 2$ | $2^2 + 1^2 = 5$ | $c_1$ |
+| D $(7, 9)$ | $5^2 + 8^2 = 89$ | $6^2 + 6^2 = 72$ | $c_2$ |
+| E $(8, 6)$ | $6^2 + 5^2 = 61$ | $7^2 + 3^2 = 58$ | $c_2$ |
+| F $(6, 6)$ | $4^2 + 5^2 = 41$ | $5^2 + 3^2 = 34$ | $c_2$ |
 
-**Round 1, update.** Cluster 1 is `{A, C}` and cluster 2 is `{B, D, E, F}`. Average each coordinate:
+**Round 1, update.** Cluster 1 is $\{A, C\}$ and cluster 2 is $\{B, D, E, F\}$. Average each coordinate:
 
-```text
-c1 = ((2 + 3) / 2, (1 + 2) / 2)                  = (2.5, 1.5)
-c2 = ((1 + 7 + 8 + 6) / 4, (3 + 9 + 6 + 6) / 4)  = (5.5, 6)
-```
+$$
+\begin{aligned}
+c_1 &= \left( \frac{2 + 3}{2},\ \frac{1 + 2}{2} \right) = (2.5,\ 1.5) \\[4pt]
+c_2 &= \left( \frac{1 + 7 + 8 + 6}{4},\ \frac{3 + 9 + 6 + 6}{4} \right) = (5.5,\ 6)
+\end{aligned}
+$$
 
-A bad start put B with the big traces, but the update already pulled `c2` toward them.
+A bad start put B with the big traces, but the update already pulled $c_2$ toward them.
 
 **Round 2, assign.**
 
-```text
-A (2,1): to c1 = 0.5     to c2 = 37.25   → c1
-B (1,3): to c1 = 4.5     to c2 = 29.25   → c1   (moved)
-C (3,2): to c1 = 0.5     to c2 = 22.25   → c1
-D (7,9): to c1 = 76.5    to c2 = 11.25   → c2
-E (8,6): to c1 = 50.5    to c2 = 6.25    → c2
-F (6,6): to c1 = 32.5    to c2 = 0.25    → c2
-```
+| Point | To $c_1$ | To $c_2$ | Nearest |
+|---|---|---|---|
+| A $(2, 1)$ | $0.5$ | $37.25$ | $c_1$ |
+| B $(1, 3)$ | $4.5$ | $29.25$ | $c_1$ (moved) |
+| C $(3, 2)$ | $0.5$ | $22.25$ | $c_1$ |
+| D $(7, 9)$ | $76.5$ | $11.25$ | $c_2$ |
+| E $(8, 6)$ | $50.5$ | $6.25$ | $c_2$ |
+| F $(6, 6)$ | $32.5$ | $0.25$ | $c_2$ |
 
-B is closer to `c1` now (for B: `(1 − 2.5)² + (3 − 1.5)² = 2.25 + 2.25 = 4.5`), so it switches cluster.
+B is closer to $c_1$ now (for B: $(1 - 2.5)^2 + (3 - 1.5)^2 = 2.25 + 2.25 = 4.5$), so it switches cluster.
 
-**Round 2, update.** The clusters are `{A, B, C}` and `{D, E, F}`:
+**Round 2, update.** The clusters are $\{A, B, C\}$ and $\{D, E, F\}$:
 
-```text
-c1 = ((2 + 1 + 3) / 3, (1 + 3 + 2) / 3) = (2, 2)
-c2 = ((7 + 8 + 6) / 3, (9 + 6 + 6) / 3) = (7, 7)
-```
+$$
+\begin{aligned}
+c_1 &= \left( \frac{2 + 1 + 3}{3},\ \frac{1 + 3 + 2}{3} \right) = (2,\ 2) \\[4pt]
+c_2 &= \left( \frac{7 + 8 + 6}{3},\ \frac{9 + 6 + 6}{3} \right) = (7,\ 7)
+\end{aligned}
+$$
 
-**Round 3, assign.** Every point stays where it is (A is 1 from `c1` and 61 from `c2`, D is 74 from `c1` and 4 from `c2`, and so on), so the algorithm stops. It found the two groups you'd draw by eye: small, cheap failures and big, expensive ones.
+**Round 3, assign.** Every point stays where it is (A is 1 from $c_1$ and 61 from $c_2$, D is 74 from $c_1$ and 4 from $c_2$, and so on), so the algorithm stops. It found the two groups you'd draw by eye: small, cheap failures and big, expensive ones.
 
-One more number is worth computing: the **inertia**, the sum of each point's squared distance to its own centroid. Here it's `1 + 2 + 1` for cluster 1 plus `4 + 2 + 2` for cluster 2, which is `12`. Lower inertia means tighter clusters. Each assign and update step can only lower it or leave it alone, which is why k-means always stops.
+One more number is worth computing: the **inertia**, the sum of each point's squared distance to its own centroid. Here it's $1 + 2 + 1$ for cluster 1 plus $4 + 2 + 2$ for cluster 2, which is $12$. Lower inertia means tighter clusters. Each assign and update step can only lower it or leave it alone, which is why k-means always stops.
 
 ### K-means in scikit-learn
 
@@ -150,7 +153,7 @@ Same groups, same centroids, same inertia as by hand. Notice that the small trac
 
 Two settings matter:
 
-- **`n_init=10`** runs the whole algorithm 10 times from different starting centroids and keeps the run with the lowest inertia. A single run can get stuck in a poor grouping when it starts badly. scikit-learn also picks smarter starting points than "any `k` points at random": its default, **k-means++**, chooses starting centroids that are spread far apart.
+- **`n_init=10`** runs the whole algorithm 10 times from different starting centroids and keeps the run with the lowest inertia. A single run can get stuck in a poor grouping when it starts badly. scikit-learn also picks smarter starting points than "any $k$ points at random": its default, **k-means++**, chooses starting centroids that are spread far apart.
 - **`random_state=0`** fixes the random choices so you get the same clusters every run, just as it fixed the train/test split in Supervised Learning.
 
 `predict` assigns a new point to the nearest centroid, so a fitted model can sort next week's traces into this week's groups.
@@ -211,11 +214,11 @@ Each row is one hidden kind of failure, and each column is a cluster. Without sc
 
 ### Choosing k
 
-K-means makes you pick `k`, and when exploring you rarely know the right answer. Two measures help.
+K-means makes you pick $k$, and when exploring you rarely know the right answer. Two measures help.
 
-**Inertia and the elbow.** Inertia always falls as `k` grows: with one cluster per point it reaches zero. So don't look for the lowest value. Look for the **elbow**, the `k` after which adding clusters stops helping much.
+**Inertia and the elbow.** Inertia always falls as $k$ grows: with one cluster per point it reaches zero. So don't look for the lowest value. Look for the **elbow**, the $k$ after which adding clusters stops helping much.
 
-The **silhouette score** asks, for each point, how much closer it is to its own cluster than to the next-nearest cluster. It runs from −1 to 1: near 1 means tight, well-separated clusters; near 0 means points sit on the borders; negative means many points are probably in the wrong cluster. Unlike inertia, it can go down as `k` grows, so you can look for a peak.
+The **silhouette score** asks, for each point, how much closer it is to its own cluster than to the next-nearest cluster. It runs from $-1$ to $1$: near 1 means tight, well-separated clusters; near 0 means points sit on the borders; negative means many points are probably in the wrong cluster. Unlike inertia, it can go down as $k$ grows, so you can look for a peak.
 
 Add this to the end of `cluster_traces.py`:
 
@@ -240,7 +243,7 @@ for k in range(2, 7):
  6      89.6       0.449
 ```
 
-Going from 2 to 3 clusters cuts inertia by more than half; after that, each extra cluster buys much less. That's the elbow, at 3. The silhouette score agrees: it peaks at `k = 3`. On real data the signals are rarely this clean, and the two measures can disagree. Treat them as a shortlist, then read examples from each cluster and keep the `k` whose groups you can actually name. For error analysis, a slightly too large `k` is fine: merging two clusters that turn out to be the same failure is easy.
+Going from 2 to 3 clusters cuts inertia by more than half; after that, each extra cluster buys much less. That's the elbow, at 3. The silhouette score agrees: it peaks at $k = 3$. On real data the signals are rarely this clean, and the two measures can disagree. Treat them as a shortlist, then read examples from each cluster and keep the $k$ whose groups you can actually name. For error analysis, a slightly too large $k$ is fine: merging two clusters that turn out to be the same failure is easy.
 
 ### Seeing clusters with PCA
 
@@ -325,7 +328,7 @@ This is what real clustering output looks like, and it's instructive. Clusters 0
 K-means is fast and simple, and its assumptions show in the results:
 
 - **It expects round, similar-sized blobs.** Every point goes to its nearest centroid, so clusters are carved by straight boundaries halfway between centroids. Long, curved or nested shapes get chopped up, and one huge cluster next to a small one tends to be split wrongly.
-- **You must choose `k`.** The elbow and silhouette help, but the choice is still yours.
+- **You must choose $k$.** The elbow and silhouette help, but the choice is still yours.
 - **It's sensitive to the start.** A bad initialization can leave it in a poor grouping. `n_init` and k-means++ reduce this, and `random_state` makes it repeatable.
 - **Every point must join a cluster.** Outliers and junk get forced into some group and drag its centroid around. The catch-all cluster above is a milder version of this.
 - **It depends on scale and on your features.** Unscaled numbers, or features that don't capture what you care about, give confident-looking nonsense.
@@ -346,7 +349,7 @@ When these bite, scikit-learn has other clustering algorithms. **DBSCAN** and **
    - Check it on the six traces with A and B as starting centroids. It should reproduce every round of the hand example. Then start from D and E instead and see whether it takes fewer rounds.
    - If NumPy broadcasting feels shaky, redo `02_cosine_top_k` in the [data exercise set](https://github.com/espiNovah/project-mimir/tree/main/exercises/data) first. Computing every point-to-centroid distance at once uses the same trick.
 1. Practice: cluster something real.
-   - Take the traces you labeled in Error Analysis and Labeling (or the 20 Newsgroups posts). Turn them into numbers, with TF-IDF for text or a few numeric fields such as tokens, latency and tool calls, scaled. Run k-means for several values of `k`, choose one using inertia, silhouette and reading, and write one sentence naming each cluster. Did any cluster match one of your hand-made failure categories? Did any reveal something you'd missed?
+   - Take the traces you labeled in Error Analysis and Labeling (or the 20 Newsgroups posts). Turn them into numbers, with TF-IDF for text or a few numeric fields such as tokens, latency and tool calls, scaled. Run k-means for several values of $k$, choose one using inertia, silhouette and reading, and write one sentence naming each cluster. Did any cluster match one of your hand-made failure categories? Did any reveal something you'd missed?
 
 </div>
 
@@ -367,6 +370,6 @@ The following questions are an opportunity to reflect on key topics in this less
 This section contains helpful links to related content. It isn't required, so consider it supplemental.
 
 - [StatQuest's step-by-step PCA video](https://www.youtube.com/watch?v=FgakZw6K1QQ) explains where the components come from, with pictures instead of linear algebra.
-- [scikit-learn's silhouette analysis example](https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html) draws a silhouette plot for each candidate `k`, a more detailed way to compare choices than one average score.
+- [scikit-learn's silhouette analysis example](https://scikit-learn.org/stable/auto_examples/cluster/plot_kmeans_silhouette_analysis.html) draws a silhouette plot for each candidate $k$, a more detailed way to compare choices than one average score.
 - [Clustering text documents using k-means](https://scikit-learn.org/stable/auto_examples/text/plot_document_clustering.html), from scikit-learn's gallery, extends `cluster_posts.py` with dimensionality reduction and clustering quality scores on the same 20 Newsgroups data.
 - [scikit-learn's preprocessing guide](https://scikit-learn.org/stable/modules/preprocessing.html) covers `StandardScaler` and its alternatives, such as `MinMaxScaler` and `RobustScaler` for data with outliers.

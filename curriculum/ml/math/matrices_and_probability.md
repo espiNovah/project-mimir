@@ -20,44 +20,47 @@ This section contains a general overview of topics that you will learn in this l
 
 ### Matrices as geometric transformations
 
-In [Vectors and Similarity](#/paths/core), you learned that a vector is an ordered list of numbers that can be viewed as an arrow pointing to a location in space. In two dimensions, `[2, 3]` means "move 2 units along the x-axis and 3 units along the y-axis."
+In [Vectors and Similarity](#/paths/core), you learned that a vector is an ordered list of numbers that can be viewed as an arrow pointing to a location in space. In two dimensions, $[2, 3]$ means "move 2 units along the x-axis and 3 units along the y-axis."
 
 A **matrix** is a two-dimensional grid of numbers arranged in rows and columns. While a vector represents a point or a state, a matrix represents an **action** or a **transformation**. When you multiply a matrix by a vector, the matrix transforms that vector into a new vector.
 
-Consider a 2-by-2 matrix `A`:
+Consider a 2-by-2 matrix $A$:
 
-```text
-A = [[2, 0],
-     [0, 3]]
-```
+$$
+A = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}
+$$
 
-If we multiply this matrix by a vector `x = [1, 1]`, each row of the matrix computes a dot product with the vector:
+If we multiply this matrix by a vector $x = [1, 1]$, each row of the matrix computes a dot product with the vector:
 
-```text
-A @ x = [2*1 + 0*1, 0*1 + 3*1] = [2, 3]
-```
+$$
+A x = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \cdot 1 + 0 \cdot 1 \\ 0 \cdot 1 + 3 \cdot 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 3 \end{bmatrix}
+$$
 
 Notice what happened geometrically: the x-coordinate was scaled by 2, and the y-coordinate was scaled by 3. Space was stretched. Other matrices rotate space, flip it, or squash it along diagonal axes.
 
-In a neural network, a layer with weights `W` is a matrix that takes an input vector `x` (such as a word embedding) and maps it into a new feature space:
+In a neural network, a layer with weights $W$ is a matrix that takes an input vector $x$ (such as a word embedding) and maps it into a new feature space:
 
-```text
-y = W @ x + b
-```
+$$
+y = W x + b
+$$
 
-The matrix `W` rotates and stretches the input vector, and the bias vector `b` shifts it. A deep neural network is simply a chain of these matrix transformations interleaved with small non-linear functions.
+*In words: multiply the input by the weight matrix to transform it, then add the bias to shift it. In NumPy this is `W @ x + b`.*
+
+The matrix $W$ rotates and stretches the input vector, and the bias vector $b$ shifts it. A deep neural network is simply a chain of these matrix transformations interleaved with small non-linear functions.
 
 ### Matrix multiplication and the shape rule
 
 To work with neural networks without getting stuck, you must master the **shape rule** of matrix multiplication.
 
-A matrix with `m` rows and `k` columns has shape `(m, k)`. You can only multiply matrix `A` by matrix `B` if the number of columns in `A` equals the number of rows in `B`:
+A matrix with $m$ rows and $k$ columns has shape $(m, k)$. You can only multiply matrix $A$ by matrix $B$ if the number of columns in $A$ equals the number of rows in $B$:
 
-```text
-(m, k) x (k, n) -> (m, n)
-```
+$$
+(m, k) \times (k, n) \to (m, n)
+$$
 
-The inner dimensions must match (`k = k`), and the outer dimensions determine the shape of the result (`(m, n)`).
+*In words: the two inner numbers must be equal, and the two outer numbers give the shape of the answer.*
+
+The inner dimensions must match ($k = k$), and the outer dimensions determine the shape of the result ($(m, n)$).
 
 ```text
 Matrix A (3 x 2)        Matrix B (2 x 4)         Result C (3 x 4)
@@ -68,11 +71,11 @@ Matrix A (3 x 2)        Matrix B (2 x 4)         Result C (3 x 4)
    |--- inner dims match ---|                       |-----|--- outer dims
 ```
 
-Each element `C[i, j]` in the resulting matrix is the dot product of the `i`-th row of `A` with the `j`-th column of `B`:
+Each element $C_{ij}$ in the resulting matrix is the dot product of the $i$-th row of $A$ with the $j$-th column of $B$:
 
-```text
-C[i, j] = sum_{r=1}^{k} A[i, r] * B[r, j]
-```
+$$
+C_{ij} = \sum_{r=1}^{k} A_{ir} \, B_{rj}
+$$
 
 Here is how you compute this in NumPy, along with checking shapes:
 
@@ -111,13 +114,13 @@ Suppose you have built a retrieval system that contains 10,000 document chunks, 
 
 In pure Python, you could write a loop that calculates 10,000 dot products one by one. This is slow because Python loops execute sequentially on a single CPU core.
 
-Instead, you stack all 10,000 document vectors into a single matrix `D` of shape `(10000, 384)`. If the document vectors and the query vector `q` are normalized to unit length, a single matrix-vector product computes all 10,000 similarities at once:
+Instead, you stack all 10,000 document vectors into a single matrix $D$ of shape $(10000, 384)$. If the document vectors and the query vector $q$ are normalized to unit length, a single matrix-vector product computes all 10,000 similarities at once:
 
-```text
-s = D @ q
-```
+$$
+s = D q
+$$
 
-Here, `D` is `(10000, 384)` and `q` is `(384,)`. The result `s` is `(10000,)`, containing all 10,000 similarity scores.
+Here, $D$ is $(10000, 384)$ and $q$ is `(384,)`. The result $s$ is `(10000,)`, containing all 10,000 similarity scores.
 
 ```python
 # 10,000 documents of dimension 384
@@ -142,35 +145,39 @@ Graphics Processing Units (GPUs) contain thousands of small arithmetic units des
 A **probability distribution** is a mathematical function that describes the likelihood of different outcomes.
 
 Probabilities follow two unbreakable rules:
-1. Every individual probability `P(x)` must be non-negative: `P(x) >= 0`.
-2. The sum (or integral) of all possible outcomes must equal exactly 1: `sum_x P(x) = 1`.
+1. Every individual probability $P(x)$ must be non-negative: $P(x) \ge 0$.
+2. The sum (or integral) of all possible outcomes must equal exactly 1: $\sum_x P(x) = 1$.
 
 Distributions come in two forms:
 
-- **Discrete distributions:** Outcomes are distinct categories or integers. For example, rolling a 6-sided die has six discrete outcomes, each with probability 1/6. A language model's output is a discrete distribution over a vocabulary of approximately 32,000 to 128,000 unique token IDs.
+- **Discrete distributions:** Outcomes are distinct categories or integers. For example, rolling a 6-sided die has six discrete outcomes, each with probability $1/6$. A language model's output is a discrete distribution over a vocabulary of approximately 32,000 to 128,000 unique token IDs.
 - **Continuous distributions:** Outcomes can take any real value on a continuous spectrum, such as the height of a person or the response latency of an API in milliseconds. Because there are infinite possible values, the probability of any single exact decimal (like 142.38491... ms) is zero; instead, we measure the probability of the value falling within a range using a **probability density function** (PDF).
 
 ### Expected value, variance, and the normal distribution
 
 Two summary statistics describe the location and spread of any distribution:
 
-1. **Expected value (Mean, μ):** The probability-weighted average of all possible values.
+1. **Expected value (Mean, $\mu$):** The probability-weighted average of all possible values.
 
-```text
-E[X] = sum(x * P(X = x))
-```
+$$
+\mathbb{E}[X] = \sum_x x \cdot P(X = x)
+$$
 
-If a game pays 10 dollars with 20% probability and 0 dollars with 80% probability, the expected value is `10 * 0.20 + 0 * 0.80 = 2.00` dollars.
+*In words: multiply each possible value by its probability, then add them up.*
 
-2. **Variance (σ^2):** A measure of how widely values spread out around the mean.
+If a game pays 10 dollars with 20% probability and 0 dollars with 80% probability, the expected value is $10 \times 0.20 + 0 \times 0.80 = 2.00$ dollars.
 
-```text
-Var(X) = E[(X - μ)^2]
-```
+2. **Variance ($\sigma^2$):** A measure of how widely values spread out around the mean.
 
-The square root of variance is the **standard deviation** (`σ`). It measures typical deviation in the original units of measurement.
+$$
+\operatorname{Var}(X) = \mathbb{E}\left[(X - \mu)^2\right]
+$$
 
-The most famous continuous distribution in mathematics and machine learning is the **Normal distribution** (or Gaussian bell curve), denoted `N(μ, σ^2)`. It is symmetrical and centered at `μ`, with 68% of the values falling within one standard deviation (`μ ± σ`) and 95% falling within two (`μ ± 2σ`).
+*In words: the average squared distance of a value from the mean.*
+
+The square root of variance is the **standard deviation** ($\sigma$). It measures typical deviation in the original units of measurement.
+
+The most famous continuous distribution in mathematics and machine learning is the **Normal distribution** (or Gaussian bell curve), denoted $\mathcal{N}(\mu, \sigma^2)$. It is symmetrical and centered at $\mu$, with 68% of the values falling within one standard deviation ($\mu \pm \sigma$) and 95% falling within two ($\mu \pm 2\sigma$).
 
 ```python
 # Sampling from a standard normal distribution (mean=0, std=1)
@@ -188,47 +195,51 @@ Why does the normal distribution matter for deep learning? When a neural network
 
 In applied AI, events rarely happen in a vacuum. You are almost always interested in the probability of an outcome **given** that certain background information is known.
 
-This is **conditional probability**, written as `P(A | B)`—read "the probability of A given B":
+This is **conditional probability**, written as $P(A \mid B)$—read "the probability of A given B":
 
-```text
-P(A | B) = P(A and B) / P(B)
-```
+$$
+P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}
+$$
+
+*In words: out of all the cases where B happens, what fraction also have A?*
 
 A language model is a pure conditional probability engine. When an LLM generates text, it does not compute the unconditional probability of the word "apple"; it computes:
 
-```text
-P(next token | all previous tokens in the prompt)
-```
+$$
+P(\text{next token} \mid \text{all previous tokens in the prompt})
+$$
 
 **Bayes' rule** provides a rigorous mathematical formula for inverting conditional probabilities:
 
-```text
-P(A | B) = (P(B | A) * P(A)) / P(B)
-```
+$$
+P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}
+$$
 
-- `P(A)` is the **prior**: your belief about A before seeing evidence B.
-- `P(B | A)` is the **likelihood**: how likely the evidence B is if hypothesis A is true.
-- `P(A | B)` is the **posterior**: your updated belief about A after observing evidence B.
+- $P(A)$ is the **prior**: your belief about A before seeing evidence B.
+- $P(B \mid A)$ is the **likelihood**: how likely the evidence B is if hypothesis A is true.
+- $P(A \mid B)$ is the **posterior**: your updated belief about A after observing evidence B.
 
 In LLM evaluation, Bayes' rule explains why high test accuracy can be misleading on rare events. If an evaluation dataset has a 1% base rate of security vulnerabilities, and an automated judge has a 95% true-positive rate and a 5% false-positive rate, a flagged vulnerability only has about a 16% chance of being a real vulnerability: of every 10,000 files, about 95 real vulnerabilities are flagged, but so are about 495 safe files. Understanding conditional probability prevents you from misinterpreting evaluation benchmarks. You will work through an example like this one, step by step with a table of counts, in [Counting and Probability](#/lessons/ml/counting-and-probability).
 
 ### Softmax, logits, and temperature
 
-When a language model processes a sequence of tokens, the final linear layer outputs raw, unconstrained real numbers called **logits** (`z`). There is one logit for each token in the vocabulary. A logit might be `4.2`, `-1.8`, or `0.05`.
+When a language model processes a sequence of tokens, the final linear layer outputs raw, unconstrained real numbers called **logits** ($z$). There is one logit for each token in the vocabulary. A logit might be $4.2$, $-1.8$, or $0.05$.
 
 To convert these raw scores into a valid probability distribution where all values are positive and sum to 1.0, models use the **softmax function**:
 
-```text
-softmax(z_i) = exp(z_i) / sum_j(exp(z_j))
-```
+$$
+\operatorname{softmax}(z_i) = \frac{\exp(z_i)}{\sum_j \exp(z_j)}
+$$
 
-The numerator exponentiates the score, guaranteeing that every value is strictly positive (`exp(z_i) > 0`). The denominator sums the exponentiated values across the entire vocabulary, ensuring that the total sums to 1.0.
+*In words: make every score positive with the exponential, then divide each one by the total so they all add up to 1.*
 
-When you sample from a model with a **temperature** parameter `T > 0`, the temperature divides the logits before the exponential is applied:
+The numerator exponentiates the score, guaranteeing that every value is strictly positive ($\exp(z_i) > 0$). The denominator sums the exponentiated values across the entire vocabulary, ensuring that the total sums to 1.0.
 
-```text
-P_i = exp(z_i / T) / sum_j(exp(z_j / T))
-```
+When you sample from a model with a **temperature** parameter $T > 0$, the temperature divides the logits before the exponential is applied:
+
+$$
+P_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
+$$
 
 Let's observe what temperature does in practice:
 
@@ -249,14 +260,14 @@ print("T = 2.0 (Warm):  ", np.round(softmax(logits, temperature=2.0), 3))
 
 Output:
 ```text
-T = 0.2 (Cold):   [1.    0.    0.   ]
-T = 1.0 (Default): [0.841 0.114 0.045]
-T = 2.0 (Warm):   [0.557 0.252 0.191]
+T = 0.2 (Cold):   [1. 0. 0.]
+T = 1.0 (Default): [0.836 0.113 0.051]
+T = 2.0 (Warm):   [0.619 0.228 0.153]
 ```
 
-- When `T < 1.0` (low temperature), differences between logits are magnified. The highest score dominates, and the distribution becomes sharp and confident. At the limit as `T -> 0`, it becomes greedy argmax.
-- When `T = 1.0`, the distribution reflects the model's standard learned probabilities.
-- When `T > 1.0` (high temperature), differences between logits are compressed toward zero. The distribution flattens out, approaching a uniform distribution where every choice is equally likely.
+- When $T < 1.0$ (low temperature), differences between logits are magnified. The highest score dominates, and the distribution becomes sharp and confident. At the limit as $T \to 0$, it becomes greedy argmax.
+- When $T = 1.0$, the distribution reflects the model's standard learned probabilities.
+- When $T > 1.0$ (high temperature), differences between logits are compressed toward zero. The distribution flattens out, approaching a uniform distribution where every choice is equally likely.
 
 Understanding softmax and temperature directly connects the mathematical mechanics of vector projection to the real-world behavior of generative models.
 

@@ -31,10 +31,16 @@ That table is the **confusion matrix**. **Accuracy**, the share of cases in the 
 
 Two rates summarize the matrix from the positive class's point of view:
 
-- **Precision** = TP / (TP + FP). When the checker says positive, how often is it right? Low precision means many false alarms.
-- **Recall** = TP / (TP + FN). Of the real positives, how many did it catch? Low recall means many misses. Recall is also called the **true positive rate (TPR)**, the name you'll see in Code Checks and LLM-as-Judge, where the matching rate for negatives is the **true negative rate (TNR)** = TN / (TN + FP).
+- **Precision** $= \dfrac{\text{TP}}{\text{TP} + \text{FP}}$. When the checker says positive, how often is it right? Low precision means many false alarms.
+- **Recall** $= \dfrac{\text{TP}}{\text{TP} + \text{FN}}$. Of the real positives, how many did it catch? Low recall means many misses. Recall is also called the **true positive rate (TPR)**, the name you'll see in Code Checks and LLM-as-Judge, where the matching rate for negatives is the **true negative rate (TNR)** $= \dfrac{\text{TN}}{\text{TN} + \text{FP}}$.
 
-The two pull against each other. A checker that flags everything has perfect recall and poor precision; one that flags almost nothing has the reverse. **F1** combines them: `2 * precision * recall / (precision + recall)`. It's a *harmonic* mean, which stays low if either one is low, so you can't buy a good F1 with one great number and one terrible one.
+The two pull against each other. A checker that flags everything has perfect recall and poor precision; one that flags almost nothing has the reverse. **F1** combines them:
+
+$$
+F_1 = \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}
+$$
+
+It's a *harmonic* mean, which stays low if either one is low, so you can't buy a good F1 with one great number and one terrible one.
 
 A classifier with several labels has a confusion matrix per label: treat each label in turn as "positive" and all the others as "negative." Here is that for 20 support emails:
 
@@ -88,13 +94,13 @@ Each counting pair `(is it really this label?, did we predict this label?)` land
 
 ### The standard error of a pass rate
 
-Now the uncertainty. Suppose 41 of 50 cases pass: a pass rate `p` of 0.82. If you ran the same system on 50 *different* cases of the same kind, you'd get a somewhat different rate. The **standard error** (SE) estimates how much that rate typically moves from sample to sample:
+Now the uncertainty. Suppose 41 of 50 cases pass: a pass rate $p$ of 0.82. If you ran the same system on 50 *different* cases of the same kind, you'd get a somewhat different rate. The **standard error** (SE) estimates how much that rate typically moves from sample to sample:
 
-```text
-SE = sqrt(p * (1 - p) / n)
-```
+$$
+\text{SE} = \sqrt{\frac{p\,(1 - p)}{n}}
+$$
 
-where `n` is the number of cases. A **95% confidence interval** is roughly `p - 1.96 * SE` to `p + 1.96 * SE`. Informally, it's the range of true pass rates that are believable given what you measured. The number 1.96 comes from the normal distribution, the bell curve: 95% of its area lies within 1.96 standard errors of the center.
+where $n$ is the number of cases. A **95% confidence interval** is roughly $p - 1.96 \cdot \text{SE}$ to $p + 1.96 \cdot \text{SE}$. Informally, it's the range of true pass rates that are believable given what you measured. The number 1.96 comes from the normal distribution, the bell curve: 95% of its area lies within 1.96 standard errors of the center.
 
 ```python
 # interval.py: the standard error of a pass rate, and how it shrinks with n.
@@ -128,13 +134,13 @@ for n in [20, 50, 100, 200, 400, 1000]:
 1000   +/- 2.5%
 ```
 
-Two lessons hide in that table. On 50 cases, your 82% is honestly "somewhere from 71% to 93%," so a one- or two-point change means nothing. And because `n` sits under a square root, halving the interval takes **four times** as many cases.
+Two lessons hide in that table. On 50 cases, your 82% is honestly "somewhere from 71% to 93%," so a one- or two-point change means nothing. And because $n$ sits under a square root, halving the interval takes **four times** as many cases.
 
 <div class="lesson-note lesson-note--warning" markdown="1">
 
 #### The formula breaks at the edges
 
-If every case passes, `p * (1 - p)` is zero and the formula claims you're certain, which you aren't: 20 out of 20 is quite consistent with a true rate of 90%. The same problem makes the interval unreliable when `n` is small or `p` is near 0 or 1. In those cases use the bootstrap below, or the **Wilson interval**, a formula built for exactly this case. It never goes below 0% or above 100%, and for 20 out of 20 it gives roughly 84% to 100% instead of a single point. You don't need to derive it: `statsmodels` computes it with `proportion_confint(successes, n, method="wilson")`, and later projects that report pass rates on small samples ask for it.
+If every case passes, $p\,(1 - p)$ is zero and the formula claims you're certain, which you aren't: 20 out of 20 is quite consistent with a true rate of 90%. The same problem makes the interval unreliable when $n$ is small or $p$ is near 0 or 1. In those cases use the bootstrap below, or the **Wilson interval**, a formula built for exactly this case. It never goes below 0% or above 100%, and for 20 out of 20 it gives roughly 84% to 100% instead of a single point. You don't need to derive it: `statsmodels` computes it with `proportion_confint(successes, n, method="wilson")`, and later projects that report pass rates on small samples ask for it.
 
 </div>
 
@@ -199,17 +205,19 @@ There's a second source of noise: the model itself. Run the same prompt twice on
 
 ### How many examples you need
 
-Turn the SE formula around to plan a test set. To get a 95% interval of plus or minus `m` around a pass rate near `p`:
+Turn the SE formula around to plan a test set. To get a 95% interval of plus or minus $m$ around a pass rate near $p$:
 
-```text
-n = 1.96**2 * p * (1 - p) / m**2
-```
+$$
+n = \frac{1.96^2 \cdot p\,(1 - p)}{m^2}
+$$
 
-At `p = 0.8`, plus or minus 10 points needs about 62 cases, plus or minus 5 points needs about 246, and plus or minus 2 points needs about 1,500. Detecting a *difference* between two prompts needs more again, although pairing helps a lot. Some rules of thumb:
+*In words: the more precise you want the score (smaller $m$), the more cases you need, and halving $m$ quadruples $n$.*
+
+At $p = 0.8$, plus or minus 10 points needs about 62 cases, plus or minus 5 points needs about 246, and plus or minus 2 points needs about 1,500. Detecting a *difference* between two prompts needs more again, although pairing helps a lot. Some rules of thumb:
 
 - **20 to 50 cases** catch big problems and big wins, a 15- or 20-point change. That's enough for early prompt iteration.
 - **100 to 300 cases** let you trust differences of about 5 to 10 points. That's where a serious eval set for a shipped feature should be.
-- **Slices are smaller than the whole.** If you report a pass rate per failure category, each category has its own `n`. Ten cases of "two topics" give you an interval of roughly plus or minus 25 points.
+- **Slices are smaller than the whole.** If you report a pass rate per failure category, each category has its own $n$. Ten cases of "two topics" give you an interval of roughly plus or minus 25 points.
 - **Judges need labels too.** To measure a judge's TPR you need enough real failures, not just enough cases: practitioners suggest around 100 labeled examples per failure mode.
 
 When you can't get more cases, don't pretend. Report the interval and say what it can and can't tell you.

@@ -85,6 +85,17 @@ Variants: `lesson-note` (info), `lesson-note--tip`, `lesson-note--warning`, `les
 - Don't hard-code model IDs in prose. Link to [Current Models](#/models) ("use the [cheap model](#/models)") so a model change means editing one page. Code examples may use an ID, and the validator enforces this.
 - Never put a real API key in an example. Use `os.environ["ANTHROPIC_API_KEY"]`.
 
+## Math
+
+Math is typeset with KaTeX. Write `$...$` for inline math and `$$...$$`, on their own lines, for a display formula. [Derivatives and Gradients by Hand](curriculum/ml/math/derivatives_and_gradients.md) is the reference lesson.
+
+- Inline math has no space just inside the dollars (`$x^2$`). A closing `$` followed by a digit or letter doesn't count, so prices such as "$5 to $10" stay plain text.
+- Use `\begin{aligned}` with `&=` for multi-step working, and `\\[4pt]` between rows that contain fractions.
+- Follow each key formula with a one-line `*In words: ...*` sentence. Two to six per lesson is plenty.
+- Put small data grids, payoff matrices and rule lists in Markdown tables. Inside a table, write `\lvert x \rvert` or `\mid` instead of a bare `|`.
+- Keep code, code identifiers and program output in backticks or fenced blocks. Use dollars for math, backticks for code.
+- Never put math in a `###` heading or in knowledge-check link text, because anchors are slugs of the heading text.
+
 ## Language
 
 Use American English and plain, direct sentences. Write for someone who started from zero, and define jargon the first time it appears.

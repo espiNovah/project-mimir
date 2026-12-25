@@ -2,7 +2,7 @@
 
 In [Fine-Tune, Prompt, or RAG?](#/paths/core), you learned when fine-tuning makes sense: when you need to teach a model a specific output format, reduce latency and token costs on high-volume tasks, or adapt a model to proprietary domain vocabulary that prompt engineering cannot reliably enforce.
 
-Until recently, fine-tuning was expensive. Fully fine-tuning a model requires updating all of its internal parameters. For an 8-billion parameter model, storing the model weights, optimizer states (such as Adam's momentum and variance buffers), and activation gradients in memory requires more than 60 GB of GPU VRAM—far beyond what any consumer hardware or free cloud tier provides.
+Until recently, fine-tuning was expensive. Fully fine-tuning a model requires updating all of its internal parameters. For an 8-billion parameter model, storing the model weights, optimizer states (such as Adam's momentum and variance buffers), and activation gradients in memory requires more than 110 GB of GPU VRAM—far beyond what any consumer hardware or free cloud tier provides.
 
 **LoRA (Low-Rank Adaptation)** changed this. Instead of modifying all original parameters, LoRA freezes the base model entirely and injects small, trainable low-rank adapter matrices next to selected weight layers. Combined with 4-bit model quantization (**QLoRA**), you can fine-tune capable open models on a single free Google Colab or Kaggle GPU in under an hour.
 
@@ -16,7 +16,7 @@ This section contains a general overview of topics that you will learn in this l
 - The mathematical formulation of LoRA: low-rank matrix decomposition.
 - QLoRA: combining 4-bit NormalFloat base model quantization with 16-bit LoRA adapters.
 - Supervised fine-tuning (SFT) data preparation and the role of chat templates.
-- Core fine-tuning hyperparameters: rank `r`, scaling factor `alpha`, learning rate, and epochs.
+- Core fine-tuning hyperparameters: rank $r$, scaling factor $\alpha$, learning rate, and epochs.
 - The open-source tooling ecosystem: Hugging Face `peft`, `trl.SFTTrainer`, and `unsloth`.
 - How to evaluate, save, merge, and export trained adapters to GGUF or vLLM.
 
@@ -30,13 +30,15 @@ When a model is trained, the optimizer must store three pieces of data in GPU me
 
 For an 8-billion parameter model, full fine-tuning requires:
 
-```text
-Weights:          8B * 2 bytes  = 16 GB
-Gradients:        8B * 2 bytes  = 16 GB
-Optimizer states: 8B * 8 bytes  = 64 GB
-Activations:                    ≈ 16 to 32 GB (depending on batch size and sequence length)
-Total VRAM required:            > 110 GB
-```
+$$
+\begin{aligned}
+\text{Weights:}\quad & 8\text{B} \times 2 \text{ bytes} = 16 \text{ GB} \\
+\text{Gradients:}\quad & 8\text{B} \times 2 \text{ bytes} = 16 \text{ GB} \\
+\text{Optimizer states:}\quad & 8\text{B} \times 8 \text{ bytes} = 64 \text{ GB} \\
+\text{Activations:}\quad & \approx 16 \text{ to } 32 \text{ GB} && (\text{depending on batch size and sequence length}) \\[6pt]
+\text{Total VRAM required:}\quad & > 110 \text{ GB}
+\end{aligned}
+$$
 
 You would need multiple enterprise Nvidia A100 or H100 GPUs just to begin training.
 
@@ -44,43 +46,47 @@ You would need multiple enterprise Nvidia A100 or H100 GPUs just to begin traini
 
 ### How LoRA works: low-rank matrix decomposition
 
-In [Matrices and Probability](#/paths/ml), you learned that a dense neural network layer computes `y = W @ x`, where `W` has shape `(d_out, d_in)`.
+In [Matrices and Probability](#/paths/ml), you learned that a dense neural network layer computes $y = Wx$, where $W$ has shape $(d_{\text{out}}, d_{\text{in}})$.
 
-During full fine-tuning, the network updates `W` by adding a learned matrix of weight adjustments, `ΔW`:
+During full fine-tuning, the network updates $W$ by adding a learned matrix of weight adjustments, $\Delta W$:
 
-```text
-W_new = W_base + ΔW
-```
+$$
+W_{\text{new}} = W_{\text{base}} + \Delta W
+$$
 
-`ΔW` has the exact same large shape as `W_base`.
+$\Delta W$ has the exact same large shape as $W_{\text{base}}$.
 
-The insight behind LoRA (Hu et al., 2021) is that the weight updates during task adaptation have a very low **intrinsic rank**. That means you do not need a full-rank matrix to capture the changes needed for a specific task; you can approximate `ΔW` by decomposing it into the product of two much smaller, thin matrices, `B` and `A`:
+The insight behind LoRA (Hu et al., 2021) is that the weight updates during task adaptation have a very low **intrinsic rank**. That means you do not need a full-rank matrix to capture the changes needed for a specific task; you can approximate $\Delta W$ by decomposing it into the product of two much smaller, thin matrices, $B$ and $A$:
 
-```text
-ΔW = B @ A
-```
+$$
+\Delta W = B A
+$$
 
-If `W` has shape `(4096, 4096)`:
-- `W` contains `4096 * 4096 = 16,777,216` parameters.
-- If we choose a rank `r = 16`:
-  - `A` has shape `(16, 4096)`: `65,536` parameters.
-  - `B` has shape `(4096, 16)`: `65,536` parameters.
-  - Together, `A` and `B` contain `131,072` parameters—a **99.2% reduction** in trainable parameters for that layer!
+*In words: instead of learning a full-size change to the weights, learn two thin matrices whose product is that change.*
+
+If $W$ has shape $(4096, 4096)$:
+- $W$ contains $4096 \times 4096 = 16{,}777{,}216$ parameters.
+- If we choose a rank $r = 16$:
+  - $A$ has shape $(16, 4096)$: $65{,}536$ parameters.
+  - $B$ has shape $(4096, 16)$: $65{,}536$ parameters.
+  - Together, $A$ and $B$ contain $131{,}072$ parameters—a **99.2% reduction** in trainable parameters for that layer!
 
 ![Low-Rank Adaptation (LoRA) architecture with frozen base weights and trainable adapter matrices](assets/images/lora_architecture.svg)
 
 At the start of training:
-- `A` is initialized from a Gaussian random distribution (mean 0, small variance).
-- `B` is initialized to all zeros.
-- Therefore, `B @ A = 0` at step zero, meaning the adapter starts by contributing nothing, and the model's behavior is initially identical to the base model.
+- $A$ is initialized from a Gaussian random distribution (mean 0, small variance).
+- $B$ is initialized to all zeros.
+- Therefore, $BA = 0$ at step zero, meaning the adapter starts by contributing nothing, and the model's behavior is initially identical to the base model.
 
 During the forward pass:
 
-```text
-y = (W_base @ x) + (alpha / r) * (B @ A @ x)
-```
+$$
+y = W_{\text{base}}\, x + \frac{\alpha}{r}\, B A x
+$$
 
-The hyperparameter `alpha` is a constant scaling factor. Dividing `alpha` by `r` ensures that if you experiment with different values of rank `r`, you do not have to retune the learning rate.
+*In words: the output is the frozen layer's output plus the adapter's small, scaled correction.*
+
+The hyperparameter $\alpha$ is a constant scaling factor. Dividing $\alpha$ by $r$ ensures that if you experiment with different values of rank $r$, you do not have to retune the learning rate.
 
 ```python
 # A conceptual implementation of a LoRA Linear layer in PyTorch
@@ -121,7 +127,7 @@ While LoRA eliminates optimizer memory, you still need to load the base model we
 In QLoRA:
 - The base model weights are loaded and frozen in **4-bit NF4** (an 8B model takes only ~5.5 GB of VRAM).
 - When a forward pass occurs, the 4-bit weights are dequantized on the fly to 16-bit BF16/FP16, multiplied by the input, and the result is computed.
-- The LoRA adapter matrices (`A` and `B`) remain in full **16-bit precision**, so gradients and weight updates maintain numerical fidelity.
+- The LoRA adapter matrices ($A$ and $B$) remain in full **16-bit precision**, so gradients and weight updates maintain numerical fidelity.
 
 QLoRA enables high-quality fine-tuning of 7B–14B models on consumer GPUs or free cloud tiers with no measurable loss in accuracy compared to standard 16-bit LoRA.
 
@@ -161,9 +167,9 @@ In standard SFT, the loss should only be calculated on the **assistant's respons
 
 ### Key hyperparameters: rank, alpha, and learning rate
 
-When configuring a LoRA training run, four hyperparameters matter most:
+When configuring a LoRA training run, five hyperparameters matter most:
 
-1. **Rank (`r`):** The inner dimension of adapter matrices. Common choices are 8, 16, 32, or 64. For style adaptation, classification, or structured JSON formatting, `r = 16` is usually sufficient. Higher ranks increase adapter parameter count and memory usage without guaranteeing better performance.
+1. **Rank ($r$):** The inner dimension of adapter matrices. Common choices are 8, 16, 32, or 64. For style adaptation, classification, or structured JSON formatting, $r = 16$ is usually sufficient. Higher ranks increase adapter parameter count and memory usage without guaranteeing better performance.
 2. **LoRA Alpha (`lora_alpha`):** The scaling multiplier. The standard rule of thumb is to set `lora_alpha = 2 * r` (for example, `r = 16`, `lora_alpha = 32`).
 3. **Target Modules (`target_modules`):** Which linear layers receive LoRA adapters. In modern practice, apply LoRA to all linear projection layers in the transformer block: the attention projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`) and the feed-forward projections (`gate_proj`, `up_proj`, `down_proj`).
 4. **Learning Rate:** LoRA updates a small set of parameters from scratch, so it requires a higher learning rate than full fine-tuning. A learning rate between `1e-4` and `3e-4` with an AdamW or PagedAdamW optimizer is standard.
@@ -219,7 +225,7 @@ When LoRA training finishes, the output is not a massive multi-gigabyte model ch
 You have two deployment options:
 
 1. **Serve dynamically:** Load the frozen base model once in memory (using an engine like vLLM), and attach the small adapter at runtime. This allows a single running GPU server to serve dozens of specialized task adapters simultaneously.
-2. **Merge weights:** Algebraically add `(alpha / r) * (B @ A)` back into `W_base`:
+2. **Merge weights:** Algebraically add $\frac{\alpha}{r} B A$ back into $W_{\text{base}}$:
 
 ```python
 from peft import PeftModel
@@ -248,8 +254,8 @@ Once merged, the model is a standard Hugging Face model with zero inference late
 1. Read the foundational research paper [LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)](https://arxiv.org/abs/2106.09685).
    - Read sections 1 through 4. Focus on Section 4.1 regarding parameter budget and rank choice.
 1. Write a Python script named `lora_param_counter.py`:
-   - Calculate and print the exact parameter counts for a linear layer with `d_in = 4096` and `d_out = 4096`.
-   - Calculate the parameter count of a LoRA adapter with `r = 8` and `r = 16`.
+   - Calculate and print the exact parameter counts for a linear layer with $d_{\text{in}} = 4096$ and $d_{\text{out}} = 4096$.
+   - Calculate the parameter count of a LoRA adapter with $r = 8$ and $r = 16$.
    - Print the percentage of parameters saved for both rank settings.
 
 </div>

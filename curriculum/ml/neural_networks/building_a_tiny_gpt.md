@@ -21,15 +21,17 @@ This section contains a general overview of topics that you will learn in this l
 
 At its core, an autoregressive language model solves one problem: given an existing sequence of tokens, predict the probability distribution for the token that comes next:
 
-```text
-P(token_t | token_1, token_2, ..., token_{t-1})
-```
+$$
+P(\text{token}_t \mid \text{token}_1, \text{token}_2, \dots, \text{token}_{t-1})
+$$
+
+*In words: the probability of each possible next token, given every token that came before it.*
 
 To train a model to do this:
 1. Take a continuous body of text (such as the works of Shakespeare or open-source documentation).
 2. Convert text into a sequence of integer token IDs using a vocabulary.
-3. Slice the sequence into chunks of maximum context length `T` (also called block size).
-4. For every position `t` from 1 to `T-1`, the input is the prefix up to `t`, and the target label is the token at `t+1`.
+3. Slice the sequence into chunks of maximum context length $T$ (also called block size).
+4. For every position $t$ from 1 to $T-1$, the input is the prefix up to $t$, and the target label is the token at $t+1$.
 
 Training minimizes **cross-entropy loss**: the average negative log-likelihood assigned to the correct next token across all positions.
 
@@ -67,7 +69,7 @@ class BigramLanguageModel(nn.Module):
         return logits, loss
 ```
 
-If a vocabulary has 65 characters, uniform random guessing produces a loss of `-ln(1/65) ≈ 4.17`. A trained bigram model typically drops the validation loss to around `2.45`. The characters start forming alternating consonants and vowels, but cannot form coherent words because the model has no memory beyond one step. Any transformer architecture you build must decisively beat this baseline loss.
+If a vocabulary has 65 characters, uniform random guessing produces a loss of $-\ln(1/65) \approx 4.17$. A trained bigram model typically drops the validation loss to around 2.45. The characters start forming alternating consonants and vowels, but cannot form coherent words because the model has no memory beyond one step. Any transformer architecture you build must decisively beat this baseline loss.
 
 ### Self-attention: queries, keys, and values
 
@@ -77,25 +79,27 @@ A bigram model fails because tokens cannot look back at earlier words. In a sent
 
 To understand what "**it**" refers to, the model needs a mechanism to route information from "application" to "it".
 
-**Self-attention** solves this by letting every token look at every preceding token and decide how much information to gather. Each token at position `t` emits three vectors:
+**Self-attention** solves this by letting every token look at every preceding token and decide how much information to gather. Each token at position $t$ emits three vectors:
 
-1. **Query (`q`):** "What am I looking for?"
-2. **Key (`k`):** "What do I contain?"
-3. **Value (`v`):** "What information do I share if selected?"
+1. **Query ($q$):** "What am I looking for?"
+2. **Key ($k$):** "What do I contain?"
+3. **Value ($v$):** "What information do I share if selected?"
 
-To calculate how much token `i` attends to token `j`, we compute the dot product between the query of token `i` and the key of token `j`:
+To calculate how much token $i$ attends to token $j$, we compute the dot product between the query of token $i$ and the key of token $j$:
 
-```text
-attention_score[i, j] = (q_i · k_j) / sqrt(d_k)
-```
+$$
+\text{score}_{ij} = \frac{q_i \cdot k_j}{\sqrt{d_k}}
+$$
 
-Dividing by the square root of the head dimension `sqrt(d_k)` scales the variance so that dot products do not grow excessively large on high-dimensional vectors, which would cause the softmax to saturate and produce vanishing gradients.
+Dividing by the square root of the head dimension $\sqrt{d_k}$ scales the variance so that dot products do not grow excessively large on high-dimensional vectors, which would cause the softmax to saturate and produce vanishing gradients.
 
-We then apply softmax across all candidate positions `j` to get non-negative attention weights that sum to 1.0. Finally, the output for token `i` is the weighted sum of the value vectors `v_j`:
+We then apply softmax across all candidate positions $j$ to get non-negative attention weights that sum to 1.0. Finally, the output for token $i$ is the weighted sum of the value vectors $v_j$:
 
-```text
-Attention(Q, K, V) = softmax((Q @ K.T) / sqrt(d_k)) @ V
-```
+$$
+\operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left( \frac{Q K^{\top}}{\sqrt{d_k}} \right) V
+$$
+
+*In words: score every query against every key, turn each row of scores into weights that sum to 1, and use those weights to average the values.*
 
 ```python
 # A single head of self-attention
@@ -135,9 +139,9 @@ Notice the `masked_fill` line in the attention head above:
 wei.masked_fill(tril == 0, float("-inf"))
 ```
 
-Because `exp(-inf) = 0`, applying softmax turns those masked future positions into exact zero probability.
+Because $e^{-\infty} = 0$, applying softmax turns those masked future positions into exact zero probability.
 
-This is **causal masking**. During training, we feed entire sequences of tokens to the model simultaneously for parallel efficiency. Without causal masking, token 3 would be able to see token 4's key and value directly, allowing the model to cheat on next-token prediction without learning anything generalizable. Causal masking ensures position `t` only receives information from positions `<= t`.
+This is **causal masking**. During training, we feed entire sequences of tokens to the model simultaneously for parallel efficiency. Without causal masking, token 3 would be able to see token 4's key and value directly, allowing the model to cheat on next-token prediction without learning anything generalizable. Causal masking ensures position $t$ only receives information from positions $\le t$.
 
 Rather than computing a single set of queries, keys, and values, modern transformers use **Multi-Head Attention**. Multiple heads run the attention calculation in parallel with smaller head dimensions, and their outputs are concatenated together:
 
@@ -166,17 +170,19 @@ A standard transformer block consists of two sublayers wrapped in **residual con
 
 ![Decoder transformer block with attention, MLP, and residual connections](assets/images/transformer_block.svg)
 
-```text
-FFN(x) = GELU(x @ W1 + b1) @ W2 + b2
-```
+$$
+\operatorname{FFN}(x) = \operatorname{GELU}(x W_1 + b_1)\, W_2 + b_2
+$$
 
 Deep networks suffer from vanishing gradients when gradients pass through many sequential operations. **Residual connections** (or skip connections) bypass each sublayer:
 
-```text
-x = x + Sublayer(LayerNorm(x))
-```
+$$
+x \leftarrow x + \operatorname{Sublayer}\bigl(\operatorname{LayerNorm}(x)\bigr)
+$$
 
-The addition operation acts as a gradient highway: during backpropagation, the gradient splits and passes straight through the addition unchanged (`d(x + f(x))/dx = 1 + f'(x)`), allowing gradients to flow back to the earliest layers without degradation.
+*In words: each sublayer adds a correction to its input instead of replacing it.*
+
+The addition operation acts as a gradient highway: during backpropagation, the gradient splits and passes straight through the addition unchanged ($\frac{d}{dx}\bigl(x + f(x)\bigr) = 1 + f'(x)$), allowing gradients to flow back to the earliest layers without degradation.
 
 **Layer Normalization** (`nn.LayerNorm`) normalizes activations across the feature dimension to have mean 0 and variance 1, stabilizing training dynamics across deep stacks.
 

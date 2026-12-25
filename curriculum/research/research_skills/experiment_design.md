@@ -35,7 +35,7 @@ a higher pass@1 accuracy than a single-agent Chain-of-Thought baseline matched f
 A novel method is only as impressive as the baseline it defeats. In AI research, the most common form of unintentional self-deception is comparing against a strawman baseline:
 
 1. **The Untuned Baseline Trap:** The authors spend three weeks tuning prompts, temperature, and few-shot examples for their new algorithm, but run the baseline using default parameters from an out-of-date library.
-2. **The Compute/Token Disparity:** A paper claims that their multi-agent framework beats standard prompting by 12%, but omits that the multi-agent system consumed 15,000 tokens per problem across 6 API calls, while the baseline was given a single prompt limited to 500 tokens. A fair baseline must be **compute-matched** (e.g. comparing multi-agent against single-agent with `N=10` self-consistency or extended test-time thinking).
+2. **The Compute/Token Disparity:** A paper claims that their multi-agent framework beats standard prompting by 12%, but omits that the multi-agent system consumed 15,000 tokens per problem across 6 API calls, while the baseline was given a single prompt limited to 500 tokens. A fair baseline must be **compute-matched** (e.g. comparing multi-agent against single-agent with $N = 10$ self-consistency or extended test-time thinking).
 3. **The Simplest Possible Alternative:** Before claiming that a complex graph-based memory system is necessary, test the simplest alternative: does concatenating the raw history into the prompt achieve the same accuracy?
 
 ### Ablation studies: isolating causal mechanisms
@@ -56,46 +56,56 @@ Every evaluation run on an LLM benchmark is a finite sample from a stochastic di
 
 #### Standard error of a proportion
 
-For a benchmark of `N` independent tasks where each task is scored as success (`1`) or failure (`0`), the sample pass rate `p = S / N` has standard error:
+For a benchmark of $N$ independent tasks where each task is scored as success ($1$) or failure ($0$), the sample pass rate $p = S / N$ has standard error:
 
-```text
-SE = sqrt( p * (1 - p) / N )
-```
+$$
+\text{SE} = \sqrt{\frac{p\,(1 - p)}{N}}
+$$
 
-For `N = 100` and `p = 0.60`:
-```text
-SE = sqrt( 0.60 * 0.40 / 100 ) = sqrt( 0.0024 ) = 0.049 (4.9%)
-```
-A 95% confidence interval spans roughly `± 1.96 * SE ≈ ± 9.6%`. A score of 60% on 100 tasks means true performance lies anywhere between 50.4% and 69.6%! To detect a genuine 3% difference, you need thousands of tasks or paired statistical tests.
+*In words: the uncertainty in a pass rate shrinks with the square root of the number of tasks, so quadrupling the benchmark only halves the error bar.*
+
+For $N = 100$ and $p = 0.60$:
+
+$$
+\text{SE} = \sqrt{\frac{0.60 \times 0.40}{100}} = \sqrt{0.0024} = 0.049 \quad (4.9\%)
+$$
+
+A 95% confidence interval spans roughly $\pm 1.96 \times \text{SE} \approx \pm 9.6\%$. A score of 60% on 100 tasks means true performance lies anywhere between 50.4% and 69.6%! To detect a genuine 3% difference, you need thousands of tasks or paired statistical tests.
 
 #### Paired comparisons: eliminating task-difficulty variance
 
-In standard benchmarking, System A and System B are evaluated on the exact same set of `N` tasks. 
+In standard benchmarking, System A and System B are evaluated on the exact same set of $N$ tasks. 
 
 Comparing the independent mean pass rates of System A and System B ignores the fact that some tasks are universally easy (both pass) and some tasks are universally hard (both fail). 
 
 **McNemar's Test** analyzes only the **discordant pairs**:
-- `b`: Tasks where System A succeeded but System B failed.
-- `c`: Tasks where System B succeeded but System A failed.
+- $b$: Tasks where System A succeeded but System B failed.
+- $c$: Tasks where System B succeeded but System A failed.
 
-```text
-χ² = ( |b - c| - 1 )^2 / ( b + c )
-```
+$$
+\chi^2 = \frac{\bigl(\lvert b - c \rvert - 1\bigr)^2}{b + c}
+$$
+
+*In words: the test only asks whether the tasks where the two systems disagree split unevenly between them.*
 
 Paired testing subtracts out task-difficulty noise, dramatically increasing statistical power to detect real algorithmic differences with smaller sample sizes.
 
 #### Statistical power analysis
 
-Before running an expensive experiment, calculate the sample size `N` required to detect an expected difference `Δ = |p_A - p_B|` with statistical power `1 - β = 0.80` at significance `α = 0.05`:
+Before running an expensive experiment, calculate the sample size $N$ required to detect an expected difference $\Delta = \lvert p_A - p_B \rvert$ with statistical power $1 - \beta = 0.80$ at significance $\alpha = 0.05$:
 
-```text
-N ≈ 16 * p_avg * (1 - p_avg) / Δ^2
-```
+$$
+N \approx \frac{16 \, p_{\text{avg}} \, (1 - p_{\text{avg}})}{\Delta^2}
+$$
 
-If you anticipate a 5% gain (`Δ = 0.05`) around baseline `p = 0.50`, you need roughly:
-```text
-N ≈ 16 * 0.25 / 0.0025 = 1,600 task evaluations!
-```
+*In words: halving the difference you want to detect quadruples the number of tasks you need.*
+
+If you anticipate a 5% gain ($\Delta = 0.05$) around baseline $p = 0.50$, you need roughly:
+
+$$
+N \approx \frac{16 \times 0.25}{0.0025} = 1{,}600 \text{ task evaluations!}
+$$
+
 Evaluating 50 tasks is incapable of resolving single-digit improvements with statistical confidence.
 
 ### Agent-specific experimental hygiene
@@ -103,9 +113,9 @@ Evaluating 50 tasks is incapable of resolving single-digit improvements with sta
 Evaluating autonomous agents involves unique challenges compared to standard classification models:
 
 1. **Hermetic Sandbox Isolation:** When an agent executes shell commands or edits code, it modifies files, environment variables, and installed packages. Running the next trial in the same container causes **state leakage** (e.g., test files left over from trial 1 allow trial 2 to pass trivially). Every trial must execute inside an ephemeral, freshly reset Docker container.
-2. **Reliability Metrics: `pass@k` vs. `pass^k`:**
-   - **`pass@k` (Exploration):** The probability that the agent succeeds at least once across `k` attempts. Useful for coding assistants where a human programmer reviews candidate patches.
-   - **`pass^k` (Consistency / Tau-Bench):** The probability that the agent succeeds on **all `k` repeated attempts** on the identical task. Essential for fully autonomous customer-facing agents where even a 5% failure rate causes customer churn.
+2. **Reliability Metrics: $\text{pass@}k$ vs. $\text{pass}^k$:**
+   - **$\text{pass@}k$ (Exploration):** The probability that the agent succeeds at least once across $k$ attempts. Useful for coding assistants where a human programmer reviews candidate patches.
+   - **$\text{pass}^k$ (Consistency / Tau-Bench):** The probability that the agent succeeds on **all $k$ repeated attempts** on the identical task. Essential for fully autonomous customer-facing agents where even a 5% failure rate causes customer churn.
 3. **Multi-Dimensional Scorecard:** Never report accuracy alone. Always report the joint Pareto frontier:
    - Success rate (%)
    - Input and output token consumption
@@ -189,7 +199,7 @@ if __name__ == "__main__":
 
 1. Read Anthropic's [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents):
    - Review the formal definitions of task, trial, transcript, and grader.
-   - Note the distinction between `pass@k` and `pass^k`.
+   - Note the distinction between $\text{pass@}k$ and $\text{pass}^k$.
 2. Read [Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations](https://arxiv.org/abs/2411.00640) by Evan Miller (or Anthropic's [summary of the paper](https://www.anthropic.com/research/statistical-approach-to-model-evals)).
    - Study paired differences, clustered standard errors, and power analysis.
 3. Review [Joelle Pineau's Machine Learning Reproducibility Checklist](https://www.cs.mcgill.ca/~jpineau/ReproducibilityChecklist.pdf) and the official [NeurIPS Paper Checklist Guidelines](https://neurips.cc/public/guides/PaperChecklist).

@@ -3,94 +3,100 @@
 The Bellman equations established in [MDPs and Bandits](#/lessons/research/mdps-and-bandits) characterize the mathematical conditions that an optimal value function must satisfy. However, knowing the equations is not enough: an agent needs an algorithm to find or approximate those values.
 
 This lesson explores value-based reinforcement learning algorithms across two regimes:
-1. **Model-based dynamic programming:** When the full transition dynamics `P(s' | s, a)` and reward function `R(s, a)` are known, we can compute optimal policies using iterative contraction mappings.
+1. **Model-based dynamic programming:** When the full transition dynamics $P(s' \mid s, a)$ and reward function $R(s, a)$ are known, we can compute optimal policies using iterative contraction mappings.
 2. **Model-free reinforcement learning:** When transition dynamics are unknown and the agent can only interact with an environment through experience, we turn to Monte Carlo and Temporal-Difference (TD) methods.
 
 You will trace the algorithmic lineage from tabular TD(0) to on-policy SARSA and off-policy Q-learning, uncover why pairing neural networks with value iteration can cause catastrophic divergence (the "deadly triad"), and examine how Deep Q-Networks (DQN) engineered the breakthroughs that launched modern deep RL.
 
 ### Dynamic programming: policy iteration and value iteration
 
-When the environment's transition probabilities `P(s' | s, a)` and reward model `R(s, a, s')` are completely known, the reinforcement learning problem reduces to a Markov Decision Process planning problem solvable via **dynamic programming (DP)**.
+When the environment's transition probabilities $P(s' \mid s, a)$ and reward model $R(s, a, s')$ are completely known, the reinforcement learning problem reduces to a Markov Decision Process planning problem solvable via **dynamic programming (DP)**.
 
 #### Iterative policy evaluation
 
-Given a fixed policy `π`, how do we compute its state-value function `V^π(s)`? We turn the Bellman expectation equation into an iterative update rule:
+Given a fixed policy $\pi$, how do we compute its state-value function $V^\pi(s)$? We turn the Bellman expectation equation into an iterative update rule:
 
-```text
-V_{k+1}(s) = Σ_a π(a | s) Σ_{s'} P(s' | s, a) [ R(s, a, s') + γ * V_k(s') ]
-```
+$$
+V_{k+1}(s) = \sum_a \pi(a \mid s) \sum_{s'} P(s' \mid s, a) \bigl[ R(s, a, s') + \gamma V_k(s') \bigr]
+$$
 
-Starting from an arbitrary initial value function `V_0` (such as all zeros), we repeatedly update `V(s)` across all states `s ∈ S`. Because the Bellman backup operator is a **γ-contraction mapping** under the infinity norm:
+*In words: replace each state's value with the expected reward plus the discounted old value of wherever the policy takes you next, and repeat.*
 
-```text
-|| T^π(U) - T^π(V) ||_∞ <= γ * || U - V ||_∞
-```
+Starting from an arbitrary initial value function $V_0$ (such as all zeros), we repeatedly update $V(s)$ across all states $s \in \mathcal{S}$. Because the Bellman backup operator is a **$\gamma$-contraction mapping** under the infinity norm:
 
-The Banach Fixed-Point Theorem guarantees that `V_k` converges geometrically to the unique true value function `V^π` as `k → ∞`.
+$$
+\lVert T^\pi(U) - T^\pi(V) \rVert_\infty \le \gamma \, \lVert U - V \rVert_\infty
+$$
+
+The Banach Fixed-Point Theorem guarantees that $V_k$ converges geometrically to the unique true value function $V^\pi$ as $k \to \infty$.
 
 #### Policy iteration
 
-Once we have evaluated the current policy `π` to find `V^π`, we can strictly improve it by acting greedily with respect to the state-action values `Q^π(s, a)`:
+Once we have evaluated the current policy $\pi$ to find $V^\pi$, we can strictly improve it by acting greedily with respect to the state-action values $Q^\pi(s, a)$:
 
-```text
-π'(s) = argmax_a Q^π(s, a) = argmax_a Σ_{s'} P(s' | s, a) [ R(s, a, s') + γ * V^π(s') ]
-```
+$$
+\pi'(s) = \arg\max_a Q^\pi(s, a) = \arg\max_a \sum_{s'} P(s' \mid s, a) \bigl[ R(s, a, s') + \gamma V^\pi(s') \bigr]
+$$
 
-According to the **Policy Improvement Theorem**, `V^{π'}(s) >= V^π(s)` for all `s ∈ S`. If the policy does not change, then `π'` is guaranteed to be an optimal policy `π*`.
+According to the **Policy Improvement Theorem**, $V^{\pi'}(s) \ge V^\pi(s)$ for all $s \in \mathcal{S}$. If the policy does not change, then $\pi'$ is guaranteed to be an optimal policy $\pi^*$.
 
 **Policy iteration** alternates between two phases until convergence:
-1. **Policy Evaluation:** Compute `V^π` for the current policy `π` (running iterative backups until `max_s |V_{k+1}(s) - V_k(s)| < θ`).
-2. **Policy Improvement:** Greedily update `π(s) ← argmax_a Q^π(s, a)` for all `s`.
+1. **Policy Evaluation:** Compute $V^\pi$ for the current policy $\pi$ (running iterative backups until $\max_s \lvert V_{k+1}(s) - V_k(s) \rvert < \theta$).
+2. **Policy Improvement:** Greedily update $\pi(s) \leftarrow \arg\max_a Q^\pi(s, a)$ for all $s$.
 
 #### Value iteration
 
 Running policy evaluation to complete convergence in every iteration is computationally wasteful. **Value iteration** truncates policy evaluation to a single sweep, directly combining evaluation and greedy improvement into the Bellman optimality backup:
 
-```text
-V_{k+1}(s) = max_a Σ_{s'} P(s' | s, a) [ R(s, a, s') + γ * V_k(s') ]
-```
+$$
+V_{k+1}(s) = \max_a \sum_{s'} P(s' \mid s, a) \bigl[ R(s, a, s') + \gamma V_k(s') \bigr]
+$$
 
-Value iteration updates the value table directly until `max_s |V_{k+1}(s) - V_k(s)|` falls below a small tolerance `θ`. Once converged, the optimal policy is extracted in a single greedy pass.
+Value iteration updates the value table directly until $\max_s \lvert V_{k+1}(s) - V_k(s) \rvert$ falls below a small tolerance $\theta$. Once converged, the optimal policy is extracted in a single greedy pass.
 
 ### Monte Carlo vs temporal-difference learning
 
-In real-world applications, we rarely know `P(s' | s, a)` or `R(s, a)`. The agent must learn purely from sampled sequences of experience `(S_0, A_0, R_1, S_1, A_1, R_2, ...)`.
+In real-world applications, we rarely know $P(s' \mid s, a)$ or $R(s, a)$. The agent must learn purely from sampled sequences of experience $(S_0, A_0, R_1, S_1, A_1, R_2, \ldots)$.
 
 #### Monte Carlo methods
 
-**Monte Carlo (MC)** methods learn directly from complete episodes of experience. The agent runs an episode to termination, records the actual discounted return `G_t`:
+**Monte Carlo (MC)** methods learn directly from complete episodes of experience. The agent runs an episode to termination, records the actual discounted return $G_t$:
 
-```text
-G_t = R_{t+1} + γ * R_{t+2} + γ^2 * R_{t+3} + ... + γ^{T-t-1} * R_T
-```
+$$
+G_t = R_{t+1} + \gamma R_{t+2} + \gamma^2 R_{t+3} + \cdots + \gamma^{T-t-1} R_T
+$$
 
 and updates the value estimate toward the observed return:
 
-```text
-V(S_t) ← V(S_t) + α * [ G_t - V(S_t) ]
-```
+$$
+V(S_t) \leftarrow V(S_t) + \alpha \bigl[ G_t - V(S_t) \bigr]
+$$
 
-- **Unbiased:** The expected value of `G_t` is exactly `V^π(S_t)`.
-- **High variance:** Because `G_t` accumulates rewards and stochastic transitions across the entire trajectory, returns exhibit substantial variance.
+- **Unbiased:** The expected value of $G_t$ is exactly $V^\pi(S_t)$.
+- **High variance:** Because $G_t$ accumulates rewards and stochastic transitions across the entire trajectory, returns exhibit substantial variance.
 - **Requires episodic tasks:** Learning cannot occur online or during infinite-horizon tasks; the agent must wait until the episode terminates.
 
 #### Temporal-difference learning (TD(0))
 
-**Temporal-Difference (TD)** learning combines the sampling of Monte Carlo with the bootstrapping of dynamic programming. Instead of waiting for the full return `G_t`, TD(0) updates its value estimate after a single step using the immediate reward and its current estimate of the next state's value:
+**Temporal-Difference (TD)** learning combines the sampling of Monte Carlo with the bootstrapping of dynamic programming. Instead of waiting for the full return $G_t$, TD(0) updates its value estimate after a single step using the immediate reward and its current estimate of the next state's value:
 
-```text
-Target: R_{t+1} + γ * V(S_{t+1})
-TD Error: δ_t = R_{t+1} + γ * V(S_{t+1}) - V(S_t)
-Update: V(S_t) ← V(S_t) + α * δ_t
-```
+$$
+\begin{aligned}
+\text{Target:}\quad & R_{t+1} + \gamma V(S_{t+1}) \\
+\text{TD error:}\quad & \delta_t = R_{t+1} + \gamma V(S_{t+1}) - V(S_t) \\
+\text{Update:}\quad & V(S_t) \leftarrow V(S_t) + \alpha \, \delta_t
+\end{aligned}
+$$
 
-- **Biased:** The target uses `V(S_{t+1})`, which is an imperfect estimate early in training.
-- **Low variance:** The update depends only on a single transition `(S_t, A_t, R_{t+1}, S_{t+1})` rather than an entire random rollout.
+*In words: after one step, compare what you now expect (reward plus discounted next-state value) with what you expected before, and move your estimate a fraction $\alpha$ of the way toward the new guess.*
+
+- **Biased:** The target uses $V(S_{t+1})$, which is an imperfect estimate early in training.
+- **Low variance:** The update depends only on a single transition $(S_t, A_t, R_{t+1}, S_{t+1})$ rather than an entire random rollout.
 - **Online and incremental:** The agent learns after every action step, enabling real-time continuous control.
 
 | Dimension | Dynamic Programming | Monte Carlo (MC) | Temporal-Difference (TD) |
 | :--- | :--- | :--- | :--- |
-| **Model required?** | Yes (`P` and `R` known) | No (model-free) | No (model-free) |
+| **Model required?** | Yes ($P$ and $R$ known) | No (model-free) | No (model-free) |
 | **Bootstrapping?** | Yes (updates from estimates) | No (actual full returns) | Yes (updates from estimates) |
 | **Sampling?** | No (exhaustive expectation) | Yes (complete episodes) | Yes (step-by-step samples) |
 | **Variance / Bias** | Zero variance, zero bias | High variance, zero bias | Low variance, initial bias |
@@ -98,38 +104,40 @@ Update: V(S_t) ← V(S_t) + α * δ_t
 
 ### SARSA vs Q-learning: on-policy vs off-policy
 
-To control an agent without an environment model, we must learn action values `Q(s, a)` rather than state values `V(s)`, because without `P(s' | s, a)` we cannot compute `argmax_a Σ_{s'} P(s' | s, a) V(s')`.
+To control an agent without an environment model, we must learn action values $Q(s, a)$ rather than state values $V(s)$, because without $P(s' \mid s, a)$ we cannot compute $\arg\max_a \sum_{s'} P(s' \mid s, a)\, V(s')$.
 
 #### SARSA: on-policy TD control
 
-SARSA updates the state-action value based on the transition tuple `(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})`:
+SARSA updates the state-action value based on the transition tuple $(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})$:
 
-```text
-Q(S_t, A_t) ← Q(S_t, A_t) + α * [ R_{t+1} + γ * Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t) ]
-```
+$$
+Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \bigl[ R_{t+1} + \gamma Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t) \bigr]
+$$
 
-Notice that `A_{t+1}` is the action **actually taken** by the agent's behavior policy (for example, chosen via `ε`-greedy exploration). Because SARSA evaluates the policy that is actively generating the data, it is an **on-policy** algorithm.
+Notice that $A_{t+1}$ is the action **actually taken** by the agent's behavior policy (for example, chosen via $\varepsilon$-greedy exploration). Because SARSA evaluates the policy that is actively generating the data, it is an **on-policy** algorithm.
 
 #### Q-learning: off-policy TD control
 
-Watkins proposed **Q-learning** (1989), which changes the target from the action actually taken to the maximum possible action value from state `S_{t+1}`:
+Watkins proposed **Q-learning** (1989), which changes the target from the action actually taken to the maximum possible action value from state $S_{t+1}$:
 
-```text
-Q(S_t, A_t) ← Q(S_t, A_t) + α * [ R_{t+1} + γ * max_a Q(S_{t+1}, a) - Q(S_t, A_t) ]
-```
+$$
+Q(S_t, A_t) \leftarrow Q(S_t, A_t) + \alpha \Bigl[ R_{t+1} + \gamma \max_a Q(S_{t+1}, a) - Q(S_t, A_t) \Bigr]
+$$
 
-Q-learning is **off-policy**: the target policy is the purely greedy policy `argmax_a Q(S_{t+1}, a)`, even though the agent's behavior policy is exploring using `ε`-greedy actions.
+*In words: nudge the value of what you just did toward the reward plus the discounted value of the best action available next, whatever action you actually take.*
+
+Q-learning is **off-policy**: the target policy is the purely greedy policy $\arg\max_a Q(S_{t+1}, a)$, even though the agent's behavior policy is exploring using $\varepsilon$-greedy actions.
 
 #### The Cliff Walking benchmark
 
 The difference between on-policy and off-policy control is illustrated by Sutton and Barto's **Cliff Walking** environment. The agent moves on a 4x12 grid. The bottom row contains the Start tile, a cliff of 10 pit tiles (falling yields reward -100 and resets to Start), and the Goal tile. Stepping on any other tile yields -1.
 
-- **Q-learning** learns the optimal shortest path: walking directly along the edge of the cliff. However, during training with `ε > 0`, random exploratory actions occasionally cause it to fall off the cliff, yielding a low average online return during training.
-- **SARSA** accounts for its own exploration: knowing that with probability `ε` it will take a random step, it learns the safer path around the top edge of the grid, avoiding catastrophic cliff falls during training.
+- **Q-learning** learns the optimal shortest path: walking directly along the edge of the cliff. However, during training with $\varepsilon > 0$, random exploratory actions occasionally cause it to fall off the cliff, yielding a low average online return during training.
+- **SARSA** accounts for its own exploration: knowing that with probability $\varepsilon$ it will take a random step, it learns the safer path around the top edge of the grid, avoiding catastrophic cliff falls during training.
 
 ### Tabular Q-learning implementation
 
-Here is a self-contained implementation of tabular Q-learning with an `ε`-greedy exploration schedule:
+Here is a self-contained implementation of tabular Q-learning with an $\varepsilon$-greedy exploration schedule:
 
 ```python
 import numpy as np
@@ -180,7 +188,7 @@ class TabularQLearning:
 
 ### Deep Q-networks (DQN) and the deadly triad
 
-In continuous or high-dimensional environments (such as Atari games with `210 x 160` RGB pixels), state tables are infeasible. We must replace the lookup table with a function approximator: a neural network parameterized by `θ`, `Q(s, a; θ)`.
+In continuous or high-dimensional environments (such as Atari games with $210 \times 160$ RGB pixels), state tables are infeasible. We must replace the lookup table with a function approximator: a neural network parameterized by $\theta$, $Q(s, a; \theta)$.
 
 #### The deadly triad
 
@@ -189,7 +197,7 @@ Richard Sutton identified that combining three elements creates severe training 
 2. **Bootstrapping:** Updating value estimates toward other value estimates rather than ground-truth Monte Carlo returns.
 3. **Off-policy learning:** Training on data collected under a behavior distribution that differs from the target policy.
 
-When all three are present, errors in value estimates can compound exponentially. Overestimating a value at state `s'` increases the target for state `s`, which through gradient updates raises the value of `s'`, creating an uncontrolled positive feedback loop.
+When all three are present, errors in value estimates can compound exponentially. Overestimating a value at state $s'$ increases the target for state $s$, which through gradient updates raises the value of $s'$, creating an uncontrolled positive feedback loop.
 
 ![DQN Architecture: Experience Replay and Target Network](assets/images/dqn_architecture.svg)
 
@@ -197,28 +205,31 @@ When all three are present, errors in value estimates can compound exponentially
 
 In 2013 and 2015, DeepMind stabilized deep Q-learning by introducing two core engineering components:
 
-1. **Experience Replay Buffer (`D`):**
-   - In standard RL, transitions `(s_t, a_t, r_{t+1}, s_{t+1})` are generated sequentially, creating strong temporal autocorrelation. Successive states violate the standard i.i.d. (independent and identically distributed) assumption of stochastic gradient descent.
-   - The replay buffer stores the last `N` transitions (e.g. `1,000,000`). At each training step, the agent draws a random mini-batch of transitions from the buffer. This breaks temporal correlations and enables transitions to be reused across many gradient updates.
+1. **Experience Replay Buffer ($\mathcal{D}$):**
+   - In standard RL, transitions $(s_t, a_t, r_{t+1}, s_{t+1})$ are generated sequentially, creating strong temporal autocorrelation. Successive states violate the standard i.i.d. (independent and identically distributed) assumption of stochastic gradient descent.
+   - The replay buffer stores the last $N$ transitions (e.g. 1,000,000). At each training step, the agent draws a random mini-batch of transitions from the buffer. This breaks temporal correlations and enables transitions to be reused across many gradient updates.
 
-2. **Separate Target Network (`Q(s, a; θ⁻)`):**
-   - In naive deep Q-learning, the network parameters `θ` update both the current prediction `Q(s, a; θ)` and the target `r + γ * max_a' Q(s', a'; θ)`. The agent chases a constantly moving target.
-   - DQN maintains a separate target network with frozen parameters `θ⁻`. Every `C` steps (or via Polyak averaging `θ⁻ ← τ*θ + (1-τ)*θ⁻`), the weights of the online network are copied to the target network. The target remains stable during intermediate training steps:
-     ```text
-     L(θ) = E_{(s, a, r, s')} [ ( r + γ * max_a' Q(s', a'; θ⁻) - Q(s, a; θ) )^2 ]
-     ```
+2. **Separate Target Network ($Q(s, a; \theta^-)$):**
+   - In naive deep Q-learning, the network parameters $\theta$ update both the current prediction $Q(s, a; \theta)$ and the target $r + \gamma \max_{a'} Q(s', a'; \theta)$. The agent chases a constantly moving target.
+   - DQN maintains a separate target network with frozen parameters $\theta^-$. Every $C$ steps (or via Polyak averaging $\theta^- \leftarrow \tau \theta + (1 - \tau)\, \theta^-$), the weights of the online network are copied to the target network. The target remains stable during intermediate training steps:
+
+$$
+L(\theta) = \mathbb{E}_{(s, a, r, s')} \Bigl[ \bigl( r + \gamma \max_{a'} Q(s', a'; \theta^-) - Q(s, a; \theta) \bigr)^2 \Bigr]
+$$
+
+*In words: the loss is the squared gap between the network's prediction and a target built from the reward plus the frozen network's best next-state value.*
 
 #### Double DQN: mitigating maximization bias
 
-Standard Q-learning has an inherent positive maximization bias. Because the target uses `max_a' Q(s', a')`, any noisy or overestimated Q-value will be systematically selected, causing values to drift upward.
+Standard Q-learning has an inherent positive maximization bias. Because the target uses $\max_{a'} Q(s', a')$, any noisy or overestimated Q-value will be systematically selected, causing values to drift upward.
 
 Hasselt et al. (2015) introduced **Double DQN**, which decouples the action selection from action evaluation:
-- Use the **online network `θ`** to select the best action.
-- Use the **target network `θ⁻`** to evaluate that action's value.
+- Use the **online network $\theta$** to select the best action.
+- Use the **target network $\theta^-$** to evaluate that action's value.
 
-```text
-Target_DoubleDQN = r + γ * Q( s', argmax_a Q(s', a; θ); θ⁻ )
-```
+$$
+y^{\text{DoubleDQN}} = r + \gamma \, Q\bigl( s', \arg\max_a Q(s', a; \theta); \theta^- \bigr)
+$$
 
 This simple modification prevents overestimation cascades and improves performance across almost all deep RL benchmarks.
 

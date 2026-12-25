@@ -18,9 +18,9 @@ This section contains a general overview of topics that you will learn in this l
 
 ### What a vector is
 
-A **vector** is an ordered list of numbers. `[3, 4]` is a vector with two entries, or two *dimensions*. You can picture it in two ways, and both are useful.
+A **vector** is an ordered list of numbers. $[3, 4]$ is a vector with two entries, or two *dimensions*. You can picture it in two ways, and both are useful.
 
-- **As a point.** `[3, 4]` is the spot three steps right and four steps up from the origin `[0, 0]`.
+- **As a point.** $[3, 4]$ is the spot three steps right and four steps up from the origin $[0, 0]$.
 - **As an arrow.** It is also the arrow from the origin to that point. An arrow has a *direction* (which way it points) and a *length* (how far it goes).
 
 An embedding from a modern model is the same thing with 384, 1,024 or 3,072 entries instead of two. You can't draw a 1,024-dimensional arrow, but every operation in this lesson works in exactly the same way whether there are two numbers or two thousand. When you're confused about something in high dimensions, draw the 2D version on paper first. It almost always gives you the right intuition.
@@ -37,17 +37,19 @@ print(docs.shape)  # (3, 2)
 
 ### Adding and scaling
 
-**Adding** two vectors adds matching entries: `[1, 2] + [3, 1] = [4, 3]`. As arrows, it means "walk along the first, then along the second." **Scaling** multiplies every entry by one number: `2 × [1, 2] = [2, 4]`. The arrow gets twice as long but keeps pointing the same way. Scaling by a negative number flips it around.
+**Adding** two vectors adds matching entries: $[1, 2] + [3, 1] = [4, 3]$. As arrows, it means "walk along the first, then along the second." **Scaling** multiplies every entry by one number: $2 \times [1, 2] = [2, 4]$. The arrow gets twice as long but keeps pointing the same way. Scaling by a negative number flips it around.
 
 Why does this matter for AI? Because of a famous result from early word embeddings: the vector for "king" minus "man" plus "woman" lands close to "queen." Directions in embedding space can carry meaning, such as "male to female" or "singular to plural." Modern sentence embeddings are messier than that tidy example, but the core idea holds: meaning is stored in *direction*, and scaling a vector changes its length without changing what it points at.
 
 ### The dot product
 
-The **dot product** of two vectors multiplies matching entries and adds the results. For `a = [1, 2]` and `b = [3, 4]`:
+The **dot product** of two vectors multiplies matching entries and adds the results. For $a = [1, 2]$ and $b = [3, 4]$:
 
-```text
-a · b = 1×3 + 2×4 = 11
-```
+$$
+a \cdot b = 1 \times 3 + 2 \times 4 = 11
+$$
+
+*In words: multiply the entries in matching positions and add up the products.*
 
 The number tells you how much two arrows point the same way:
 
@@ -55,32 +57,34 @@ The number tells you how much two arrows point the same way:
 - **Zero** when they are perpendicular (at right angles). In embedding terms: unrelated.
 - **Negative** when they point in roughly opposite directions.
 
-There's a catch. The dot product also grows with length. `[10, 20] · [3, 4]` is 110, ten times larger than before, even though the direction is identical. So a raw dot product mixes up "points the same way" with "is a long arrow." The next two sections fix that.
+There's a catch. The dot product also grows with length. $[10, 20] \cdot [3, 4]$ is 110, ten times larger than before, even though the direction is identical. So a raw dot product mixes up "points the same way" with "is a long arrow." The next two sections fix that.
 
 ### Length and normalization
 
-The **norm** of a vector is its length, written `‖a‖`. It's the square root of the vector dotted with itself, which is just Pythagoras' theorem:
+The **norm** of a vector is its length, written $\lVert a \rVert$. It's the square root of the vector dotted with itself, which is just Pythagoras' theorem:
 
-```text
-‖[3, 4]‖ = √(3×3 + 4×4) = √25 = 5
-```
+$$
+\lVert [3, 4] \rVert = \sqrt{3 \times 3 + 4 \times 4} = \sqrt{25} = 5
+$$
 
-Divide a vector by its norm and you get a **unit vector**: same direction, length exactly 1. This step is called **normalization**. `[3, 4] / 5 = [0.6, 0.8]`, and you can check that `0.6² + 0.8² = 1`. Normalization throws away length and keeps only direction, which is exactly what you want when direction carries the meaning.
+Divide a vector by its norm and you get a **unit vector**: same direction, length exactly 1. This step is called **normalization**. $[3, 4] / 5 = [0.6, 0.8]$, and you can check that $0.6^2 + 0.8^2 = 1$. Normalization throws away length and keeps only direction, which is exactly what you want when direction carries the meaning.
 
 ### Cosine similarity
 
 **Cosine similarity** is the dot product of two vectors after both have been normalized:
 
-```text
-cos(a, b) = (a · b) / (‖a‖ × ‖b‖)
-```
+$$
+\cos(a, b) = \frac{a \cdot b}{\lVert a \rVert \times \lVert b \rVert}
+$$
 
-It's called "cosine" because the result equals the cosine of the angle between the two arrows. It always lands between -1 and 1: 1 means the same direction, 0 means perpendicular, -1 means opposite. Because it ignores length, a long document and a short tweet about the same topic can still score as very similar.
+*In words: take the dot product, then divide out both lengths so only the directions are compared.*
+
+It's called "cosine" because the result equals the cosine of the angle between the two arrows. It always lands between $-1$ and $1$: $1$ means the same direction, $0$ means perpendicular, $-1$ means opposite. Because it ignores length, a long document and a short tweet about the same topic can still score as very similar.
 
 Three facts follow, and they explain a lot of what you'll see in real systems:
 
-1. **If your vectors are already unit length, cosine similarity and the dot product are the same number.** The denominator is `1 × 1`. That's why many embedding models return normalized vectors and many vector databases simply use the dot product: it's the cheapest calculation.
-1. **For unit vectors, Euclidean distance gives the same ranking too.** Euclidean distance is the straight-line distance between the two points. For unit vectors it works out to `√(2 − 2 × cos)`, so the closest vector by distance is always the most similar by cosine. When a vector database offers "cosine," "inner product" and "L2 distance," on normalized embeddings they all return the same top results in the same order.
+1. **If your vectors are already unit length, cosine similarity and the dot product are the same number.** The denominator is $1 \times 1$. That's why many embedding models return normalized vectors and many vector databases simply use the dot product: it's the cheapest calculation.
+1. **For unit vectors, Euclidean distance gives the same ranking too.** Euclidean distance is the straight-line distance between the two points. For unit vectors it works out to $\sqrt{2 - 2\cos(a, b)}$, so the closest vector by distance is always the most similar by cosine. When a vector database offers "cosine," "inner product" and "L2 distance," on normalized embeddings they all return the same top results in the same order.
 1. **Scores are relative, not absolute.** Embedding models are trained so that texts used in similar ways point in similar directions, but each model spreads its vectors differently. A cosine of 0.6 might mean "very close" for one model and "barely related" for another. Compare rankings within one model, and never reuse a threshold you tuned for a different model.
 
 Here is all of it in NumPy. Run it with `uv run python vectors.py` after `uv add numpy`:
@@ -149,7 +153,7 @@ for dims in (2, 30, 1024):
     print(f"{dims:>5} dims: average |cosine| between random vectors = {np.abs(sims).mean():.3f}")
 ```
 
-In 2 dimensions random pairs are all over the place (average around 0.64). In 1,024 dimensions the average falls to about 0.025: almost everything is nearly perpendicular to almost everything else. That's good news for embeddings. There is a huge amount of "room," so a model can give thousands of distinct concepts their own directions without them crowding each other. It also explains why real embedding similarities often sit in a narrow band (for example, 0.2 to 0.8) rather than spreading across the whole -1 to 1 range: meaningful similarity shows up as a small but consistent lean in the same direction.
+In 2 dimensions random pairs are all over the place (average around 0.64). In 1,024 dimensions the average falls to about 0.025: almost everything is nearly perpendicular to almost everything else. That's good news for embeddings. There is a huge amount of "room," so a model can give thousands of distinct concepts their own directions without them crowding each other. It also explains why real embedding similarities often sit in a narrow band (for example, 0.2 to 0.8) rather than spreading across the whole $-1$ to $1$ range: meaningful similarity shows up as a small but consistent lean in the same direction.
 
 <div class="lesson-note lesson-note--tip" markdown="1">
 
@@ -168,7 +172,7 @@ When a retrieval system misbehaves, check three things first: are all vectors th
    - Pause and predict what happens before each animation plays.
 1. Read chapter 3 of [Mathematics for Machine Learning](https://mml-book.github.io/), a free book by Deisenroth, Faisal and Ong written specifically for ML practitioners.
    - Read sections 3.1 (norms), 3.2 (inner products) and 3.4 (angles and orthogonality). Skim the proofs; focus on the definitions and examples. If the notation feels heavy, the sections of this lesson cover everything you need, so treat the book as a second explanation rather than a hurdle.
-1. Compute by hand, on paper, the dot product, the two norms and the cosine similarity of `[1, 2, 2]` and `[2, 0, 1]`. Then normalize both vectors and confirm their dot product now equals the cosine similarity you calculated. Check your answers against the first code example.
+1. Compute by hand, on paper, the dot product, the two norms and the cosine similarity of $[1, 2, 2]$ and $[2, 0, 1]$. Then normalize both vectors and confirm their dot product now equals the cosine similarity you calculated. Check your answers against the first code example.
 1. Practice in NumPy. If you want to warm up first, revisit the [data exercise set](https://github.com/espiNovah/project-mimir/tree/main/exercises/data), which drills the array operations used here.
    - Write `cosine(a, b)` and `top_k(query, docs, k)` yourself without looking at this lesson, then check them against the examples above.
    - Take ten random vectors, scale some of them by 5, and show that their cosine rankings against a query don't change while their raw dot product rankings do.

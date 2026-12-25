@@ -22,6 +22,26 @@
 
   // ---------- helpers ----------
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // ---------- math (KaTeX) ----------
+  // Write $...$ for inline math and $$...$$ for a display formula. Math is pulled out before Markdown
+  // runs (so _ and \\ survive), then typeset with KaTeX. Code blocks and inline code are never touched.
+  // Inline math needs no space just inside the dollars and no digit right after the closing one,
+  // so prices such as "$5 to $10" stay plain text.
+  const MATH_RE = /\$\$([\s\S]+?)\$\$|(?<![\\$\w])\$(?=\S)([^$\n]*?\S)\$(?![\d$\w])/g;
+  function tex(src, display) {
+    if (!window.katex) return esc(display ? `$$${src}$$` : `$${src}$`);
+    try { return katex.renderToString(src.trim(), { displayMode: display, throwOnError: false, strict: "ignore" }); }
+    catch (e) { return esc(src); }
+  }
+  function protectMath(md) {
+    const store = [];
+    const parts = md.split(/(```[\s\S]*?```|`[^`\n]*`)/g);
+    const out = parts.map((part, i) => (i % 2 ? part : part.replace(MATH_RE, (m, d, t) => {
+      store.push(d != null ? { src: d, display: true } : { src: t, display: false });
+      return `@@MATH${store.length - 1}@@`;
+    }))).join("");
+    return { md: out, restore: (html) => html.replace(/@@MATH(\d+)@@/g, (m, i) => tex(store[i].src, store[i].display)) };
+  }
   const allLessons = (path) => path.sections.flatMap((s) => s.lessons.map((l) => ({ ...l, section: s })));
   const pct = (d, t) => (t ? Math.round((d / t) * 100) : 0);
   function counts(path) {
@@ -217,7 +237,8 @@
       return showError(`Couldn't load ${lesson.file}. If you opened index.html directly from your disk, run a local server instead (see the README).`);
     }
 
-    const html = DOMPurify.sanitize(marked.parse(md), { ADD_ATTR: ["target"] });
+    const math = protectMath(md);
+    const html = math.restore(DOMPurify.sanitize(marked.parse(math.md), { ADD_ATTR: ["target"] }));
     const prev = lessons[idx - 1], next = lessons[idx + 1];
     const isDone = completed.has(key(path, lesson));
 

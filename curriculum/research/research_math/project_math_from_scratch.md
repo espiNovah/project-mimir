@@ -16,11 +16,11 @@ This is the classic first exercise in many graduate ML courses, and for good rea
 <div class="lesson-content__panel" markdown="1">
 
 1. Write `derivation.md` (or `derivation.pdf`) that derives, step by step:
-   - The logistic regression model p(y = 1 | x) = sigma(w<sup>T</sup>x + b) and why the sigmoid's derivative is sigma(z)(1 - sigma(z)).
-   - The negative log-likelihood (binary cross-entropy) loss for n examples, starting from the Bernoulli likelihood.
-   - The gradient of the loss with respect to w and b, first for one example and then in matrix form for the whole dataset (it should come out as X<sup>T</sup>(p - y) / n).
+   - The logistic regression model $p(y = 1 \mid x) = \sigma(w^T x + b)$ and why the sigmoid's derivative is $\sigma(z)\,\bigl(1 - \sigma(z)\bigr)$.
+   - The negative log-likelihood (binary cross-entropy) loss for $n$ examples, starting from the Bernoulli likelihood.
+   - The gradient of the loss with respect to $w$ and $b$, first for one example and then in matrix form for the whole dataset (it should come out as $\frac{1}{n} X^T (p - y)$).
    - The same gradient with an L2 penalty added.
-   - A short argument (or proof) that this loss is convex in w, using the Hessian.
+   - A short argument (or proof) that this loss is convex in $w$, using the Hessian.
 1. Implement, in NumPy only, a `LogisticRegression` class with `fit`, `predict_proba` and `predict` methods. Training uses batch gradient descent with your derived gradient, a configurable learning rate, number of iterations and L2 strength. Compute the sigmoid in a numerically stable way so large inputs do not overflow.
 1. Implement a finite-difference gradient checker that perturbs each parameter by a small epsilon in both directions and compares the central difference with your analytic gradient. Report the relative error. Add a `pytest` test that fails if the relative error exceeds 1e-6 on random data.
 1. Add mini-batch stochastic gradient descent as an option, and train with both batch and mini-batch versions.
@@ -35,7 +35,7 @@ Your project repository must prove that your mathematical derivation and impleme
 
 - `pytest` tests in `tests/` verifying:
   - Central difference gradient check: analytical gradients match numerical gradients within `1e-6` on randomized data.
-  - Numerical stability: `predict_proba` returns valid probabilities in `[0, 1]` without `NaN` or overflow on inputs with magnitude `|z| > 500`.
+  - Numerical stability: `predict_proba` returns valid probabilities in $[0, 1]$ without `NaN` or overflow on inputs with magnitude $\lvert z \rvert > 500$.
   - Feature scaling: confirms mean and variance normalization parameters are learned strictly from the training split.
 - A GitHub Actions workflow running `ruff check .` and `pytest` on every push, with a passing badge in your README.
 - A written `derivation.md` or `derivation.pdf` in your repository containing the complete step-by-step derivation of the loss, gradient vector, and Hessian matrix.

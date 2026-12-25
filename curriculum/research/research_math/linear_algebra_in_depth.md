@@ -30,195 +30,212 @@ This section contains a general overview of topics that you will learn in this l
 
 Mathematicians define a **vector space** by its algebraic rules rather than by the objects it contains.
 
-A vector space `V` over a field (such as the real numbers `R`) is any collection of objects that is closed under two fundamental operations:
-1. **Vector addition:** If `u` and `v` are in `V`, then `u + v` is in `V`.
-2. **Scalar multiplication:** If `v` is in `V` and `c` is a real number, then `c * v` is in `V`.
+A vector space $V$ over a field (such as the real numbers $\mathbb{R}$) is any collection of objects that is closed under two fundamental operations:
+1. **Vector addition:** If $u$ and $v$ are in $V$, then $u + v$ is in $V$.
+2. **Scalar multiplication:** If $v$ is in $V$ and $c$ is a real number, then $c\,v$ is in $V$.
 
-These operations must satisfy eight standard axioms (associativity, commutativity, existence of a zero vector, additive inverses, and distributive laws). Under this definition, standard lists of numbers like `R^n` are vector spaces. But so are continuous functions, polynomials of degree at most `k`, and `m x n` matrices!
+These operations must satisfy eight standard axioms (associativity, commutativity, existence of a zero vector, additive inverses, and distributive laws). Under this definition, standard lists of numbers like $\mathbb{R}^n$ are vector spaces. But so are continuous functions, polynomials of degree at most $k$, and $m \times n$ matrices!
 
-A **subspace** is a subset of a vector space that is itself a vector space. To verify that a subset `S` is a valid subspace, you only need to verify three properties:
-- The zero vector `0` is in `S`.
-- `S` is closed under addition: if `u, v` are in `S`, then `u + v` is in `S`.
-- `S` is closed under scalar multiplication: if `v` is in `S`, then `c * v` is in `S`.
+A **subspace** is a subset of a vector space that is itself a vector space. To verify that a subset $S$ is a valid subspace, you only need to verify three properties:
+- The zero vector $\mathbf{0}$ is in $S$.
+- $S$ is closed under addition: if $u, v$ are in $S$, then $u + v$ is in $S$.
+- $S$ is closed under scalar multiplication: if $v$ is in $S$, then $c\,v$ is in $S$.
 
-A set of vectors `{v1, v2, ..., vk}` is **linearly independent** if no vector in the set can be expressed as a linear combination of the others:
+A set of vectors $\{v_1, v_2, \ldots, v_k\}$ is **linearly independent** if no vector in the set can be expressed as a linear combination of the others:
 
-```text
-c1*v1 + c2*v2 + ... + ck*vk = 0   only when   c1 = c2 = ... = ck = 0
-```
+$$
+c_1 v_1 + c_2 v_2 + \cdots + c_k v_k = \mathbf{0} \quad \text{only when} \quad c_1 = c_2 = \cdots = c_k = 0
+$$
+
+*In words: the only way to combine the vectors into zero is to use none of them.*
 
 If any non-zero coefficients exist that sum to zero, at least one vector is redundant.
 
-A **basis** for a vector space `V` is a set of vectors that is both linearly independent and spans all of `V`. The number of vectors in any basis for `V` is unique and defines the **dimension** of the space:
+A **basis** for a vector space $V$ is a set of vectors that is both linearly independent and spans all of $V$. The number of vectors in any basis for $V$ is unique and defines the **dimension** of the space:
 
-```text
-dim(V) = number of basis vectors
-```
+$$
+\dim(V) = \text{number of basis vectors}
+$$
 
 ### Linear maps and change of basis
 
-A **linear map** (or linear transformation) `T: V -> W` is a function from vector space `V` to vector space `W` that preserves linear combinations:
+A **linear map** (or linear transformation) $T: V \to W$ is a function from vector space $V$ to vector space $W$ that preserves linear combinations:
 
-```text
-T(c1*u + c2*v) = c1*T(u) + c2*T(v)
-```
+$$
+T(c_1 u + c_2 v) = c_1\,T(u) + c_2\,T(v)
+$$
+
+*In words: transforming a combination of vectors gives the same combination of the transformed vectors.*
 
 A **matrix** is simply the numerical representation of a linear map with respect to a chosen basis.
 
-If you choose a basis `{v1, ..., vn}` for the input space `V` and a basis `{w1, ..., wm}` for the output space `W`, the `j`-th column of matrix `A` consists of the coordinates of `T(vj)` expressed in the output basis:
+If you choose a basis $\{v_1, \ldots, v_n\}$ for the input space $V$ and a basis $\{w_1, \ldots, w_m\}$ for the output space $W$, the $j$-th column of matrix $A$ consists of the coordinates of $T(v_j)$ expressed in the output basis:
 
-```text
-T(x) = A @ x
-```
+$$
+T(x) = A x
+$$
 
-Matrix multiplication is the algebraic equivalent of **composing** two linear maps: `(T2 ∘ T1)(x) = A2 @ (A1 @ x)`. Because function composition is associative but generally not commutative, matrix multiplication satisfies `A(BC) = (AB)C`, but `AB != BA`.
+Matrix multiplication is the algebraic equivalent of **composing** two linear maps: $(T_2 \circ T_1)(x) = A_2 (A_1 x)$. Because function composition is associative but generally not commutative, matrix multiplication satisfies $A(BC) = (AB)C$, but $AB \ne BA$.
 
 If you change the basis you use to describe vectors, the matrix representing the linear map changes through a similarity transformation:
 
-```text
-A_new = P^(-1) @ A_old @ P
-```
+$$
+A_{\text{new}} = P^{-1} A_{\text{old}}\, P
+$$
 
-where `P` is the change-of-basis matrix. The map `T` remains identical; only its coordinate representation has shifted.
+where $P$ is the change-of-basis matrix. The map $T$ remains identical; only its coordinate representation has shifted.
 
 ### The four fundamental subspaces and rank-nullity
 
-Gilbert Strang famously unified linear algebra around the **four fundamental subspaces** associated with any `m x n` matrix `A`:
+Gilbert Strang famously unified linear algebra around the **four fundamental subspaces** associated with any $m \times n$ matrix $A$:
 
 ![The Four Fundamental Subspaces of Linear Algebra](assets/images/four_fundamental_subspaces.svg)
 
-1. **Column Space `C(A)`:** The span of the columns of `A`. It is a subspace of `R^m`. The equation `A @ x = b` has a solution if and only if `b` lies in `C(A)`.
-2. **Null Space `N(A)`:** The set of all vectors `x` in `R^n` such that `A @ x = 0`. It measures what the matrix destroys by collapsing to zero.
-3. **Row Space `C(A^T)`:** The span of the rows of `A` (or columns of `A^T`). It is a subspace of `R^n` orthogonal to `N(A)`.
-4. **Left Null Space `N(A^T)`:** The set of all vectors `y` in `R^m` such that `A^T @ y = 0`. It is orthogonal to `C(A)`.
+1. **Column Space $C(A)$:** The span of the columns of $A$. It is a subspace of $\mathbb{R}^m$. The equation $Ax = b$ has a solution if and only if $b$ lies in $C(A)$.
+2. **Null Space $N(A)$:** The set of all vectors $x$ in $\mathbb{R}^n$ such that $Ax = \mathbf{0}$. It measures what the matrix destroys by collapsing to zero.
+3. **Row Space $C(A^T)$:** The span of the rows of $A$ (or columns of $A^T$). It is a subspace of $\mathbb{R}^n$ orthogonal to $N(A)$.
+4. **Left Null Space $N(A^T)$:** The set of all vectors $y$ in $\mathbb{R}^m$ such that $A^T y = \mathbf{0}$. It is orthogonal to $C(A)$.
 
-The **rank** `r` of a matrix is the dimension of its column space (which equals the dimension of its row space):
+The **rank** $r$ of a matrix is the dimension of its column space (which equals the dimension of its row space):
 
-```text
-rank(A) = dim(C(A)) = dim(C(A^T))
-```
+$$
+\operatorname{rank}(A) = \dim C(A) = \dim C(A^T)
+$$
 
 The fundamental **Rank-Nullity Theorem** states:
 
-```text
-dim(C(A)) + dim(N(A)) = n
-rank(A) + nullity(A) = number of columns
-```
+$$
+\begin{aligned}
+\dim C(A) + \dim N(A) &= n \\
+\operatorname{rank}(A) + \operatorname{nullity}(A) &= \text{number of columns}
+\end{aligned}
+$$
+
+*In words: every input dimension is either preserved in the output or collapsed to zero, and together they account for all $n$ columns.*
 
 Whatever information is not preserved in the column space is sent directly to the null space. When you train a model with low-rank adapters in LoRA, you are deliberately constraining the rank of weight updates, ensuring that the model modifies only a small subspace of representations.
 
 ### Orthogonality, projections, and least squares
 
-Two vectors `u` and `v` are **orthogonal** if their inner product is zero: `u · v = 0`. A set of vectors is **orthonormal** if every vector is orthogonal to every other vector and has unit length (`norm(vi) = 1`).
+Two vectors $u$ and $v$ are **orthogonal** if their inner product is zero: $u \cdot v = 0$. A set of vectors is **orthonormal** if every vector is orthogonal to every other vector and has unit length ($\lVert v_i \rVert = 1$).
 
-When an overdetermined system `A @ x = b` has no exact solution (meaning `b` does not lie in the column space `C(A)`), what is the best possible approximation?
+When an overdetermined system $Ax = b$ has no exact solution (meaning $b$ does not lie in the column space $C(A)$), what is the best possible approximation?
 
-Geometrically, the closest vector in `C(A)` to `b` is the **orthogonal projection** of `b` onto `C(A)`, denoted `p = A @ x_hat`.
+Geometrically, the closest vector in $C(A)$ to $b$ is the **orthogonal projection** of $b$ onto $C(A)$, denoted $p = A\hat{x}$.
 
 ![Orthogonal Projection and Ordinary Least Squares](assets/images/orthogonal_projection.svg)
 
-The error vector `e = b - A @ x_hat` must be perpendicular to every column in `A`:
+The error vector $e = b - A\hat{x}$ must be perpendicular to every column in $A$:
 
-```text
-A^T @ (b - A @ x_hat) = 0
-A^T @ b - A^T @ A @ x_hat = 0
-A^T @ A @ x_hat = A^T @ b
-```
+$$
+\begin{aligned}
+A^T (b - A\hat{x}) &= \mathbf{0} \\
+A^T b - A^T A\,\hat{x} &= \mathbf{0} \\
+A^T A\,\hat{x} &= A^T b
+\end{aligned}
+$$
 
-These are the famous **normal equations**. If the columns of `A` are linearly independent, `A^T @ A` is invertible, giving the analytical least-squares solution:
+These are the famous **normal equations**. If the columns of $A$ are linearly independent, $A^T A$ is invertible, giving the analytical least-squares solution:
 
-```text
-x_hat = (A^T @ A)^(-1) @ A^T @ b
-```
+$$
+\hat{x} = (A^T A)^{-1} A^T b
+$$
 
-The projection matrix that maps any vector `b` directly onto `C(A)` is:
+*In words: the best-fit coefficients are the ones whose error is perpendicular to every column of $A$.*
 
-```text
-P = A @ (A^T @ A)^(-1) @ A^T
-```
+The projection matrix that maps any vector $b$ directly onto $C(A)$ is:
 
-Notice that `P` satisfies `P^2 = P` (projecting twice does nothing new) and `P^T = P` (symmetric).
+$$
+P = A (A^T A)^{-1} A^T
+$$
+
+Notice that $P$ satisfies $P^2 = P$ (projecting twice does nothing new) and $P^T = P$ (symmetric).
 
 ### Eigenvalues, eigenvectors, and the spectral theorem
 
-For most vectors `x`, multiplying by a square matrix `A` changes both its length and its direction.
+For most vectors $x$, multiplying by a square matrix $A$ changes both its length and its direction.
 
-However, certain special vectors maintain their exact direction when transformed by `A`. These are **eigenvectors**, and the factor by which they are scaled is the **eigenvalue** `lambda`:
+However, certain special vectors maintain their exact direction when transformed by $A$. These are **eigenvectors**, and the factor by which they are scaled is the **eigenvalue** $\lambda$:
 
-```text
-A @ v = lambda * v
-```
+$$
+A v = \lambda v
+$$
 
-Rearranging gives `(A - lambda * I) @ v = 0`. For a non-zero eigenvector `v` to exist, the matrix `(A - lambda * I)` must have a non-trivial null space, which occurs when its determinant is zero:
+*In words: an eigenvector is only stretched or shrunk by $A$, never turned, and $\lambda$ is the stretch factor.*
 
-```text
-det(A - lambda * I) = 0
-```
+Rearranging gives $(A - \lambda I)\,v = \mathbf{0}$. For a non-zero eigenvector $v$ to exist, the matrix $A - \lambda I$ must have a non-trivial null space, which occurs when its determinant is zero:
 
-This polynomial equation in `lambda` is the **characteristic equation**.
+$$
+\det(A - \lambda I) = 0
+$$
 
-If an `n x n` matrix `A` has `n` linearly independent eigenvectors, we can assemble them as the columns of an invertible matrix `V` and form a diagonal matrix `Lambda` of eigenvalues:
+This polynomial equation in $\lambda$ is the **characteristic equation**.
 
-```text
-A = V @ Lambda @ V^(-1)
-```
+If an $n \times n$ matrix $A$ has $n$ linearly independent eigenvectors, we can assemble them as the columns of an invertible matrix $V$ and form a diagonal matrix $\Lambda$ of eigenvalues:
 
-This is **eigendecomposition** (diagonalization). Computing powers of `A` becomes trivial: `A^k = V @ (Lambda^k) @ V^(-1)`, where `Lambda^k` simply raises each diagonal eigenvalue to the power `k`.
+$$
+A = V \Lambda V^{-1}
+$$
+
+This is **eigendecomposition** (diagonalization). Computing powers of $A$ becomes trivial: $A^k = V \Lambda^k V^{-1}$, where $\Lambda^k$ simply raises each diagonal eigenvalue to the power $k$.
 
 #### The Spectral Theorem for symmetric matrices
-In machine learning, the most important matrices—covariance matrices, Gram matrices, Graph Laplacians, and Hessians—are **symmetric** (`A^T = A`).
+In machine learning, the most important matrices—covariance matrices, Gram matrices, Graph Laplacians, and Hessians—are **symmetric** ($A^T = A$).
 
 The **Spectral Theorem** guarantees two properties for any real symmetric matrix:
 1. All eigenvalues are real numbers (no complex numbers).
-2. There exists an orthonormal basis of eigenvectors: `V^(-1) = V^T`.
+2. There exists an orthonormal basis of eigenvectors: $V^{-1} = V^T$.
 
 Therefore, every real symmetric matrix can be orthogonally diagonalized:
 
-```text
-A = Q @ Lambda @ Q^T
-```
+$$
+A = Q \Lambda Q^T
+$$
 
-where `Q` is an orthogonal matrix (`Q^T @ Q = I`). Geometrically, a symmetric matrix acts by rotating space to align with its eigenvectors, scaling along each axis by `lambda_i`, and rotating back.
+where $Q$ is an orthogonal matrix ($Q^T Q = I$). Geometrically, a symmetric matrix acts by rotating space to align with its eigenvectors, scaling along each axis by $\lambda_i$, and rotating back.
 
 ### Singular Value Decomposition (SVD) and low-rank approximation
 
 Eigendecomposition only applies to square matrices. The **Singular Value Decomposition (SVD)** is the ultimate theorem of linear algebra because it applies to **every matrix**, regardless of shape or rank.
 
-Any real `m x n` matrix `A` can be factored into:
+Any real $m \times n$ matrix $A$ can be factored into:
 
-```text
-A = U @ Sigma @ V^T
-```
+$$
+A = U \Sigma V^T
+$$
 
-- `U` is an `m x m` orthogonal matrix whose columns are the **left singular vectors** (the eigenvectors of `A @ A^T`).
-- `Sigma` is an `m x n` diagonal matrix containing non-negative real numbers called **singular values** arranged in descending order: `sigma_1 >= sigma_2 >= ... >= sigma_r > 0`.
-- `V` is an `n x n` orthogonal matrix whose columns are the **right singular vectors** (the eigenvectors of `A^T @ A`).
+*In words: every matrix is a rotation, then a scaling along the axes, then another rotation.*
 
-```text
-           [   U   ]          [ Sigma ]          [   V^T   ]
-          (m x m rotation)   (m x n scaling)    (n x n rotation)
-```
+- $U$ is an $m \times m$ orthogonal matrix whose columns are the **left singular vectors** (the eigenvectors of $A A^T$).
+- $\Sigma$ is an $m \times n$ diagonal matrix containing non-negative real numbers called **singular values** arranged in descending order: $\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0$.
+- $V$ is an $n \times n$ orthogonal matrix whose columns are the **right singular vectors** (the eigenvectors of $A^T A$).
+
+$$
+A = \underbrace{U}_{\substack{m \times m \\ \text{rotation}}} \;\; \underbrace{\Sigma}_{\substack{m \times n \\ \text{scaling}}} \;\; \underbrace{V^T}_{\substack{n \times n \\ \text{rotation}}}
+$$
 
 The SVD can also be written as a sum of rank-1 outer products:
 
-```text
-A = sum_{i=1}^{r} sigma_i * (u_i @ v_i^T)
-```
+$$
+A = \sum_{i=1}^{r} \sigma_i\, u_i v_i^T
+$$
 
-Each outer product `u_i @ v_i^T` is a matrix of rank 1.
+Each outer product $u_i v_i^T$ is a matrix of rank 1.
 
 #### The Eckart-Young-Mirsky Theorem
-If you truncate the SVD sum to only the first `k` terms (where `k < r`):
+If you truncate the SVD sum to only the first $k$ terms (where $k < r$):
 
-```text
-A_k = sum_{i=1}^{k} sigma_i * (u_i @ v_i^T)
-```
+$$
+A_k = \sum_{i=1}^{k} \sigma_i\, u_i v_i^T
+$$
 
-The Eckart-Young theorem proves that `A_k` is the **optimal rank-k approximation** of matrix `A` under both the Frobenius norm and the spectral norm:
+The Eckart-Young theorem proves that $A_k$ is the **optimal rank-k approximation** of matrix $A$ under both the Frobenius norm and the spectral norm:
 
-```text
-min_{rank(B) = k} ||A - B||_F = ||A - A_k||_F = sqrt(sum_{j=k+1}^{r} sigma_j^2)
-```
+$$
+\min_{\operatorname{rank}(B) \le k} \lVert A - B \rVert_F = \lVert A - A_k \rVert_F = \sqrt{\sum_{j=k+1}^{r} \sigma_j^2}
+$$
+
+*In words: keeping the $k$ largest singular values gives the best possible rank-$k$ copy of $A$, and the error is exactly the size of the singular values you threw away.*
 
 This single mathematical theorem is the theoretical foundation of Principal Component Analysis (PCA), latent semantic analysis in search, matrix compression, and low-rank representation analysis in deep learning.
 
@@ -270,9 +287,9 @@ print(f"Eigenvectors are orthonormal: {ortho_check}")
 
 Understanding these theorems changes how you read modern research literature:
 
-- **Mechanistic Interpretability:** Research into transformer circuits (such as Anthropic's Transformer Circuits thread) decomposes the attention mechanism into `W_QK = W_Q^T @ W_K` and `W_OV = W_O @ W_V`. Analyzing the singular values of `W_OV` reveals whether an attention head functions as an induction head or a subspace copy mechanism.
-- **LoRA and Representation Rank:** The original LoRA paper showed that the weight change matrix `ΔW` has a rapidly decaying singular value spectrum. Most adaptation capacity is concentrated in the top 4 to 16 singular vectors, which is why a rank of 8 or 16 is sufficient to fine-tune billions of parameters.
-- **Hessian Eigenspectra:** In optimization research, the eigenvalues of the Hessian matrix `H = ∇^2 L` measure the curvature of the loss surface. The maximum eigenvalue `lambda_max` governs the maximum stable learning rate for gradient descent (`lr < 2 / lambda_max`).
+- **Mechanistic Interpretability:** Research into transformer circuits (such as Anthropic's Transformer Circuits thread) decomposes the attention mechanism into $W_{QK} = W_Q^T W_K$ and $W_{OV} = W_O W_V$. Analyzing the singular values of $W_{OV}$ reveals whether an attention head functions as an induction head or a subspace copy mechanism.
+- **LoRA and Representation Rank:** The original LoRA paper showed that the weight change matrix $\Delta W$ has a rapidly decaying singular value spectrum. Most adaptation capacity is concentrated in the top 4 to 16 singular vectors, which is why a rank of 8 or 16 is sufficient to fine-tune billions of parameters.
+- **Hessian Eigenspectra:** In optimization research, the eigenvalues of the Hessian matrix $H = \nabla^2 L$ measure the curvature of the loss surface. The maximum eigenvalue $\lambda_{\max}$ governs the maximum stable learning rate $\eta$ for gradient descent ($\eta < 2 / \lambda_{\max}$).
 
 ### Assignment
 
@@ -290,8 +307,8 @@ Understanding these theorems changes how you read modern research literature:
 1. Write a standalone Python script named `svd_image_compressor.py`:
    - Load a grayscale image as a 2D NumPy array.
    - Compute its SVD using `np.linalg.svd`.
-   - Reconstruct the image at rank `k = 5, 20, 50, 100`.
-   - Compute and print the compression ratio (storing `k * (m + n + 1)` floats vs `m * n` floats) and the relative reconstruction error `||A - A_k|| / ||A||`.
+   - Reconstruct the image at rank $k = 5, 20, 50, 100$.
+   - Compute and print the compression ratio (storing $k\,(m + n + 1)$ floats vs $m \times n$ floats) and the relative reconstruction error $\lVert A - A_k \rVert / \lVert A \rVert$.
 
 </div>
 

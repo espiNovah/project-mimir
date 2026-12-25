@@ -349,6 +349,11 @@ main:focus, main:focus-visible { outline: none; }
 .prose pre { background: var(--code-bg); border: 1px solid var(--soft-line); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; font-size: .875rem; line-height: 1.6; }
 .prose pre code { background: none; border: 0; padding: 0; font-size: inherit; }
 .prose pre code.hljs { background: none; padding: 0; }
+/* Math (KaTeX) */
+.katex { font-size: 1.08em; }
+.katex-display { margin: 1em 0; padding: 14px 16px; overflow-x: auto; overflow-y: hidden; background: var(--code-bg); border: 1px solid var(--soft-line); border-radius: var(--radius); }
+.katex-display > .katex { font-size: 1.2em; }
+.prose td .katex { font-size: 1.02em; }
 .prose blockquote { margin-left: 0; padding: 2px 0 2px 16px; border-left: 3px solid var(--accent); color: var(--muted); }
 .prose table { border-collapse: collapse; display: block; overflow-x: auto; font-size: .9375rem; }
 .prose th { font: 700 .75rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: var(--border) solid var(--line); }
