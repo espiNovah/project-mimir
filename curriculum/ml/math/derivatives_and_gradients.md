@@ -312,7 +312,7 @@ Look at what you did in the logistic example: you broke the calculation into lin
 
 1. Watch ["Visualizing the chain rule and product rule"](https://www.3blue1brown.com/lessons/chain-rule-and-product-rule) from [3Blue1Brown's Essence of Calculus](https://www.3blue1brown.com/topics/calculus).
    - It shows *why* the sum, product and chain rules are true with pictures, so the table in this lesson stops being something to memorize. The next chapter, ["What's so special about Euler's number e?"](https://www.3blue1brown.com/lessons/eulers-number), explains why `e^x` is its own derivative and is a good optional extra.
-1. Work through the partial derivatives and gradient lessons in [Khan Academy's Multivariable derivatives unit](https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives).
+1. Work through the partial derivatives and gradient lessons in [Khan Academy's unit on derivatives of multivariable functions](https://www.khanacademy.org/math/multivariable-calculus/multivariable-derivatives).
    - Do the "Partial derivatives" and "Gradient and directional derivatives" lessons, and their practice problems. Skip the later material on curvature and the Jacobian.
 1. Read the [gradient descent](https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent) and [hyperparameters](https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters) pages of Google's Machine Learning Crash Course.
    - They cover the same line-fitting loop you just wrote, with interactive plots of loss curves and learning rates that are too small or too large.
