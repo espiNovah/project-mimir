@@ -133,7 +133,7 @@ The **VCG mechanism** generalizes the second-price auction to arbitrary combinat
 
 - **DSIC & Efficient:** Truthful reporting is always a dominant strategy, and the chosen allocation maximizes total social welfare.
 - **Practical Limitations:**
-  - **Vulnerability to Collusion:** Two losing bidders can coordinate to bid high and lower the winner's payment to zero.
+  - **Vulnerability to Collusion:** Losing bidders can team up and win for free. Take two items, A and B. Bidder 1 bids $2$ for the pair. Bidders 2 and 3 each want one item and value it well below $1$, so honestly they should lose. If they agree to both bid $2$, bidder 2 for A and bidder 3 for B, VCG gives A to bidder 2 and B to bidder 3, because $2 + 2 = 4$ beats bidder 1's $2$. Each pays $0$: take either one away and the best the others can do is still $2$, which is exactly what they already get.
   - **Non-Monotonicity:** Adding an additional bidder can sometimes *decrease* the seller's total revenue.
   - **Computational Complexity:** Solving $\arg\max_x \sum_i v_i(x)$ for combinatorial auctions (e.g. spectrum auctions) is NP-hard.
 

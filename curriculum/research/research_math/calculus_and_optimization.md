@@ -143,7 +143,7 @@ Convex optimization is the bedrock of classical machine learning (linear regress
 - Gradient descent provably converges to the optimal solution.
 - Highly efficient interior-point and Newton algorithms can solve problems to machine precision.
 
-Deep neural networks are **strictly non-convex**. Their loss surfaces contain trillions of parameters, countless saddle points, flat plateaus, and bad local valleys. While theoretical convergence guarantees do not apply to deep networks, empirical optimization works remarkably well in practice because high-dimensional saddle points almost always have escape directions with negative eigenvalues.
+Deep neural networks are **strictly non-convex**. With billions or even trillions of parameters, their loss surfaces live in that many dimensions and contain countless saddle points, flat plateaus, and bad local valleys. While theoretical convergence guarantees do not apply to deep networks, empirical optimization works remarkably well in practice because high-dimensional saddle points almost always have escape directions with negative eigenvalues.
 
 ### Optimizers: from SGD to Momentum and AdamW
 

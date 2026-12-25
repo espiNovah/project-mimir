@@ -119,7 +119,7 @@ $$
 \end{aligned}
 $$
 
-The optimal choice for $b(s)$ is an estimate of the state value $V(s)$. The term $G_t - V(s_t)$ is an empirical sample of the **advantage function**:
+The standard choice for $b(s)$ is an estimate of the state value $V(s)$. It isn't exactly the baseline that minimizes variance (that one weights each return by the squared size of its gradient), but it comes close, it's easy to learn, and it gives the quantity actor-critic methods are built on. The term $G_t - V(s_t)$ is an empirical sample of the **advantage function**:
 
 $$
 A(s, a) = Q(s, a) - V(s)
