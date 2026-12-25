@@ -25,9 +25,31 @@ LEAD = (
     "the best free resources on the internet, and a real project every few lessons that "
     "goes straight into your portfolio."
 )
-# Same text for the page, with one highlighted phrase. LEAD stays plain for JSON-LD.
-LEAD_HTML = html.escape(LEAD).replace(
-    "a real project every few lessons", "<mark>a real project every few lessons</mark>", 1)
+# A shorter version for the hero, with one highlighted phrase. LEAD stays the full text for JSON-LD.
+HERO_LEAD_HTML = (
+    "A free, open-source curriculum for becoming an AI engineer: written lessons, the best free "
+    "resources, and <mark>a real project every few lessons</mark>."
+)
+
+# The hero terminal: a short agent run of the kind the curriculum teaches you to build.
+# Each row is (css class, label, text, typed?). app.js types the "typed" rows once on first load.
+TERMINAL = [
+    ("u", "user", "Which open issues mention billing?", True),
+    ("tool", "tool", 'search_issues("billing")', True),
+    ("res", "", "← 3 results", False),
+    ("tool", "tool", "summarize([412, 418, 431])", True),
+    ("res", "", '← "2 duplicate charges, 1 refund"', False),
+    ("ok", "agent", "#412 = #431, one bug. #418 is a refund.", True),
+]
+
+
+def terminal_html():
+    rows = []
+    for cls, label, text, typed in TERMINAL:
+        prefix = f'<span class="{cls}">{label:<5} ›</span> ' if label else '      '
+        rows.append(f'<span class="tl{" typed" if typed else ""}">{prefix}<span class="{"tx" if typed else "res"}">{e(text)}</span></span>')
+    rows.append('<span class="tl"><span class="ok">✓ done</span><span class="res"> · 2 tool calls · eval 18/20 · traced</span> <span class="cur"></span></span>')
+    return "".join(rows)  # each row is display:block, so no newlines between them
 
 FAQ = [
     ("Is Project Mímir really free?",
@@ -179,16 +201,21 @@ def render_index(manifest):
       <section class="hero">
         <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Free · Open source · Project-based</div>
         <h1>{e(H1)}<span class="period">.</span></h1>
-        <p class="lead">{LEAD_HTML}</p>
+        <p class="lead">{HERO_LEAD_HTML}</p>
         <div class="actions">
-          <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])}</a>
-          <a class="btn secondary" href="#/about">How it works</a>
+          <a class="btn" href="#/paths/{first['id']}">Start with {e(first['title'])} <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#/about">How it works</a>
         </div>
+        <figure class="term">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>agent.py · you'll build this</span></div>
+          <pre aria-hidden="true">{terminal_html()}</pre>
+          <figcaption class="visually-hidden">Example of what you will build: an agent answers "Which open issues mention billing?" by calling a search tool and a summarize tool, then reports that two issues are the same bug and one is a refund request.</figcaption>
+        </figure>
         <ul class="stats" aria-label="At a glance">
-          <li><strong>{len(manifest['paths'])}</strong><span>learning paths</span></li>
-          <li><strong>{total_lessons}</strong><span>written lessons</span></li>
-          <li><strong>{total_projects}</strong><span>portfolio projects</span></li>
-          <li><strong>$0</strong><span>free &amp; open source</span></li>
+          <li><strong>{len(manifest['paths'])}</strong> learning paths</li>
+          <li><strong>{total_lessons}</strong> written lessons</li>
+          <li><strong>{total_projects}</strong> portfolio projects</li>
+          <li><strong>$0</strong> free &amp; open source</li>
         </ul>
       </section>
 
